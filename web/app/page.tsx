@@ -32,6 +32,30 @@ interface ADUConfig {
   proposedSize: number
 }
 
+interface PreApprovedVendor {
+  name: string
+  plans: string[]
+  sizes: string
+  website?: string
+  notes?: string
+}
+
+// Pre-approved ADU vendors in San Jose (as of 2024)
+const PREAPPROVED_VENDORS: PreApprovedVendor[] = [
+  { name: 'Abodu', plans: ['Abodu One', 'Abodu Two', 'Abodu Two Max'], sizes: '340-610 sq ft', website: 'https://abodu.com', notes: 'Prefab, quick install' },
+  { name: 'Mayberry Workshop', plans: ['Studio', 'One Bedroom', 'Two Bedroom'], sizes: '532-900 sq ft', website: 'https://mayberryworkshop.com', notes: 'Local builder' },
+  { name: 'Valley Home Builders', plans: ['Model A', 'Model B', 'Model C'], sizes: '400-1000 sq ft', notes: 'Custom options available' },
+  { name: 'Acton ADU', plans: ['The Compact', 'The Classic'], sizes: '400-800 sq ft', website: 'https://actonadu.com' },
+  { name: 'APEX Homes', plans: ['Studio Plus', 'Family Suite'], sizes: '500-1200 sq ft' },
+  { name: 'Villa Homes', plans: ['Villa Studio', 'Villa One', 'Villa Two'], sizes: '450-850 sq ft', website: 'https://villahomes.com', notes: 'Full-service installation' },
+  { name: 'prefabADU', plans: ['Studio', 'One Bed', 'Two Bed'], sizes: '400-750 sq ft', website: 'https://prefabadu.com' },
+  { name: 'Cover', plans: ['Cover 350', 'Cover 500'], sizes: '350-500 sq ft', website: 'https://cover.build', notes: 'Factory-built, fast timeline' },
+  { name: 'Cottage', plans: ['The Mini', 'The Standard'], sizes: '500-700 sq ft', website: 'https://cottage.us' },
+  { name: 'LivingHomes', plans: ['AD1', 'AD2'], sizes: '450-800 sq ft', website: 'https://livinghomes.net' },
+  { name: 'Connect Homes', plans: ['Model 1', 'Model 2'], sizes: '460-640 sq ft', website: 'https://connect-homes.com', notes: 'Modular design' },
+  { name: 'Dvele', plans: ['ADU Series'], sizes: '500-1000 sq ft', website: 'https://dvele.com', notes: 'High-performance homes' },
+]
+
 // Constants
 const CHECKLIST_PARTS = [
   { id: 1, title: 'Property Qualification', icon: '🏠' },
@@ -100,6 +124,63 @@ function calculateMaxADUSize(
   return { maxSize, notes }
 }
 
+// Pre-Approved ADU Eligibility Checker
+function checkPreApprovedEligibility(
+  report: ADUReport | null,
+  manualInputs: { hasFireSprinklers: boolean | null }
+): { eligible: boolean; reasons: string[]; benefits: string[] } {
+  const reasons: string[] = []
+  const benefits: string[] = []
+  let eligible = true
+
+  if (!report) {
+    return { eligible: false, reasons: ['Property data not loaded'], benefits: [] }
+  }
+
+  // Check flood zone - must NOT be in flood zone
+  const floodCheck = report.checks['flood_zone']
+  if (floodCheck?.success === false || (floodCheck?.data && (floodCheck.data as Record<string, unknown>).in_flood_zone)) {
+    eligible = false
+    reasons.push('Property is in a flood zone')
+  }
+
+  // Check geohazard - must NOT be in geohazard zone
+  const geoCheck = report.checks['geohazard']
+  if (geoCheck?.success === false || (geoCheck?.data && (geoCheck.data as Record<string, unknown>).in_geohazard_zone)) {
+    eligible = false
+    reasons.push('Property is in a geohazard/landslide zone')
+  }
+
+  // Check WUI - must NOT be in Wildland-Urban Interface zone
+  const wuiCheck = report.checks['wui_zone']
+  if (wuiCheck?.success === false || (wuiCheck?.data && (wuiCheck.data as Record<string, unknown>).in_wui_zone)) {
+    eligible = false
+    reasons.push('Property is in a Wildland-Urban Interface (WUI) zone')
+  }
+
+  // Check code enforcement - must NOT have active violations
+  const codeCheck = report.checks['code_enforcement']
+  if (codeCheck?.success === false) {
+    eligible = false
+    reasons.push('Property has open code enforcement issues')
+  }
+
+  // If fire sprinklers are required (main home has them), may need variance
+  if (manualInputs.hasFireSprinklers === true) {
+    reasons.push('Main home has sprinklers - ADU must also have sprinklers (verify with vendor)')
+  }
+
+  // Add benefits if eligible
+  if (eligible) {
+    benefits.push('Same-day permit possible with complete documents')
+    benefits.push('No plan modifications allowed (streamlined review)')
+    benefits.push('Pre-reviewed structural and fire safety compliance')
+    benefits.push('Reduced permit review time from weeks to days')
+  }
+
+  return { eligible, reasons, benefits }
+}
+
 // Main Component
 export default function Home() {
   // State
@@ -122,6 +203,7 @@ export default function Home() {
   })
   const [lotSize, setLotSize] = useState(6000)
   const [mainHomeSize, setMainHomeSize] = useState(1800)
+  const [showVendorCatalog, setShowVendorCatalog] = useState(false)
 
   // Manual inputs for Part 4 & 5
   const [manualInputs, setManualInputs] = useState({
@@ -265,6 +347,7 @@ export default function Home() {
   const getCheckData = (key: string) => report?.checks[key]
 
   const aduSizeResult = calculateMaxADUSize(lotSize, mainHomeSize, aduConfig)
+  const preApprovedEligibility = checkPreApprovedEligibility(report, manualInputs)
 
   // Render helpers
   const renderStatusIcon = (status: 'pass' | 'fail' | 'warning' | 'unknown') => {
@@ -862,6 +945,116 @@ export default function Home() {
               <div className="section-header">
                 <h2>Part 5: Summary & Next Steps</h2>
                 <p>Review your checklist results and prepare for submission.</p>
+              </div>
+
+              {/* Pre-Approved ADU Fast Track Section */}
+              <div className={`preapproved-section ${preApprovedEligibility.eligible ? 'eligible' : 'not-eligible'}`}>
+                <div className="preapproved-header">
+                  <div className="preapproved-icon">
+                    {preApprovedEligibility.eligible ? '🚀' : '⚠️'}
+                  </div>
+                  <div className="preapproved-title">
+                    <h3>Pre-Approved ADU Fast Track</h3>
+                    <span className={`eligibility-badge ${preApprovedEligibility.eligible ? 'eligible' : 'not-eligible'}`}>
+                      {preApprovedEligibility.eligible ? 'Eligible for Same-Day Permit' : 'Standard Review Required'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="preapproved-content">
+                  {preApprovedEligibility.eligible ? (
+                    <>
+                      <p className="preapproved-description">
+                        Your property qualifies for San Jose&apos;s Pre-Approved ADU Program. Choose from 21+ pre-approved
+                        vendors and get your permit in as little as <strong>one day</strong> instead of weeks!
+                      </p>
+                      <div className="preapproved-benefits">
+                        <h4>Benefits</h4>
+                        <ul>
+                          {preApprovedEligibility.benefits.map((benefit, i) => (
+                            <li key={i}><span className="benefit-check">✓</span> {benefit}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div className="preapproved-stats">
+                        <div className="stat">
+                          <span className="stat-number">3,000+</span>
+                          <span className="stat-label">Permits issued since 2019</span>
+                        </div>
+                        <div className="stat">
+                          <span className="stat-number">1,451</span>
+                          <span className="stat-label">ADUs completed</span>
+                        </div>
+                        <div className="stat">
+                          <span className="stat-number">21</span>
+                          <span className="stat-label">Pre-approved vendors</span>
+                        </div>
+                      </div>
+                      <button
+                        className="vendor-catalog-button"
+                        onClick={() => setShowVendorCatalog(!showVendorCatalog)}
+                      >
+                        {showVendorCatalog ? 'Hide Vendor Catalog' : 'View Pre-Approved Vendors'} →
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="preapproved-description">
+                        Your property has factors that require standard permit review. You can still build an ADU,
+                        but the expedited pre-approved process is not available.
+                      </p>
+                      <div className="preapproved-reasons">
+                        <h4>Reasons for Standard Review</h4>
+                        <ul>
+                          {preApprovedEligibility.reasons.map((reason, i) => (
+                            <li key={i}><span className="reason-x">✗</span> {reason}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <p className="preapproved-note">
+                        Contact ADU.Ally@sanjoseca.gov to discuss your options.
+                      </p>
+                    </>
+                  )}
+                </div>
+
+                {/* Vendor Catalog */}
+                {showVendorCatalog && preApprovedEligibility.eligible && (
+                  <div className="vendor-catalog">
+                    <h4>Pre-Approved ADU Vendors</h4>
+                    <p className="catalog-note">
+                      These vendors have plans pre-approved by San Jose. Choose one to streamline your permit process.
+                    </p>
+                    <div className="vendor-grid">
+                      {PREAPPROVED_VENDORS.map((vendor, i) => (
+                        <div key={i} className="vendor-card">
+                          <div className="vendor-name">{vendor.name}</div>
+                          <div className="vendor-sizes">{vendor.sizes}</div>
+                          <div className="vendor-plans">
+                            {vendor.plans.map((plan, j) => (
+                              <span key={j} className="plan-tag">{plan}</span>
+                            ))}
+                          </div>
+                          {vendor.notes && <div className="vendor-notes">{vendor.notes}</div>}
+                          {vendor.website && (
+                            <a
+                              href={vendor.website}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="vendor-link"
+                            >
+                              Visit Website →
+                            </a>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="catalog-disclaimer">
+                      <strong>Important:</strong> Modifications to pre-approved plans are not accepted for the expedited
+                      review process. If you need customizations, standard permit review will be required.
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Miscellaneous Items */}
