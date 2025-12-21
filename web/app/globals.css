@@ -126,12 +126,32 @@ body {
   right: 1rem;
   top: 50%;
   transform: translateY(-50%);
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--gray-300);
-  border-top-color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.tt-input-spinner span {
+  width: 5px;
+  height: 5px;
+  background: var(--primary);
   border-radius: 50%;
-  animation: spin 0.6s linear infinite;
+  animation: typing-dot 1.4s ease-in-out infinite;
+}
+
+.tt-input-spinner span:nth-child(1) { animation-delay: 0s; }
+.tt-input-spinner span:nth-child(2) { animation-delay: 0.15s; }
+.tt-input-spinner span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes typing-dot {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
 }
 
 .tt-suggestions {

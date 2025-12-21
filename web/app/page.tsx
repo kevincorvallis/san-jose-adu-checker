@@ -679,7 +679,11 @@ export default function Home() {
                   onKeyDown={handleKeyDown}
                   autoComplete="off"
                 />
-                {loadingSuggestions && <div className="tt-input-spinner" />}
+                {loadingSuggestions && (
+                  <div className="tt-input-spinner">
+                    <span></span><span></span><span></span>
+                  </div>
+                )}
                 {showSuggestions && suggestions.length > 0 && (
                   <div ref={suggestionsRef} className="tt-suggestions">
                     {suggestions.map((s, i) => (
