@@ -40,35 +40,236 @@ interface PreApprovedVendor {
   notes?: string
 }
 
-// Pre-approved ADU vendors in San Jose (as of 2024)
+// Pre-approved ADU vendors
 const PREAPPROVED_VENDORS: PreApprovedVendor[] = [
   { name: 'Abodu', plans: ['Abodu One', 'Abodu Two', 'Abodu Two Max'], sizes: '340-610 sq ft', website: 'https://abodu.com', notes: 'Prefab, quick install' },
   { name: 'Mayberry Workshop', plans: ['Studio', 'One Bedroom', 'Two Bedroom'], sizes: '532-900 sq ft', website: 'https://mayberryworkshop.com', notes: 'Local builder' },
-  { name: 'Valley Home Builders', plans: ['Model A', 'Model B', 'Model C'], sizes: '400-1000 sq ft', notes: 'Custom options available' },
+  { name: 'Villa Homes', plans: ['Villa Studio', 'Villa One', 'Villa Two'], sizes: '450-850 sq ft', website: 'https://villahomes.com', notes: 'Full-service' },
   { name: 'Acton ADU', plans: ['The Compact', 'The Classic'], sizes: '400-800 sq ft', website: 'https://actonadu.com' },
-  { name: 'APEX Homes', plans: ['Studio Plus', 'Family Suite'], sizes: '500-1200 sq ft' },
-  { name: 'Villa Homes', plans: ['Villa Studio', 'Villa One', 'Villa Two'], sizes: '450-850 sq ft', website: 'https://villahomes.com', notes: 'Full-service installation' },
-  { name: 'prefabADU', plans: ['Studio', 'One Bed', 'Two Bed'], sizes: '400-750 sq ft', website: 'https://prefabadu.com' },
-  { name: 'Cover', plans: ['Cover 350', 'Cover 500'], sizes: '350-500 sq ft', website: 'https://cover.build', notes: 'Factory-built, fast timeline' },
+  { name: 'Cover', plans: ['Cover 350', 'Cover 500'], sizes: '350-500 sq ft', website: 'https://cover.build', notes: 'Factory-built' },
   { name: 'Cottage', plans: ['The Mini', 'The Standard'], sizes: '500-700 sq ft', website: 'https://cottage.us' },
-  { name: 'LivingHomes', plans: ['AD1', 'AD2'], sizes: '450-800 sq ft', website: 'https://livinghomes.net' },
-  { name: 'Connect Homes', plans: ['Model 1', 'Model 2'], sizes: '460-640 sq ft', website: 'https://connect-homes.com', notes: 'Modular design' },
-  { name: 'Dvele', plans: ['ADU Series'], sizes: '500-1000 sq ft', website: 'https://dvele.com', notes: 'High-performance homes' },
 ]
 
-// Constants
-const CHECKLIST_PARTS = [
-  { id: 1, title: 'Property Qualification', icon: '🏠' },
-  { id: 2, title: 'Property Designations', icon: '📋' },
-  { id: 3, title: 'Development Standards', icon: '📐' },
-  { id: 4, title: 'Fire Safety', icon: '🔥' },
-  { id: 5, title: 'Summary & Next Steps', icon: '✅' },
-]
+// Question definitions for TurboTax-style flow
+interface Question {
+  id: string
+  title: string
+  subtitle: string
+  helpTitle: string
+  helpContent: string[]
+  checkKey?: string
+  inputType: 'auto' | 'yesno' | 'select' | 'number' | 'radio-cards'
+  options?: { value: string; label: string; description?: string }[]
+}
 
-const EXAMPLE_ADDRESSES = [
-  '1650 Blossom Hill Rd, San Jose, CA 95124',
-  '201 S 4th St, San Jose, CA 95112',
-  '5050 Almaden Expy, San Jose, CA 95118',
+const QUESTIONS: Question[] = [
+  // Part 1: Property Qualification
+  {
+    id: 'in_san_jose',
+    title: "First, let's confirm your property is in San Jose",
+    subtitle: "We'll verify this automatically using your address.",
+    helpTitle: 'Why this matters',
+    helpContent: [
+      'ADU regulations vary by city.',
+      'San Jose has specific pre-approved ADU vendors that can get you a same-day permit.',
+      "We'll check city boundaries automatically.",
+    ],
+    checkKey: 'in_san_jose',
+    inputType: 'auto',
+  },
+  {
+    id: 'permits',
+    title: 'Is your main home legally permitted?',
+    subtitle: "We're checking if your property has approved building permits on file.",
+    helpTitle: 'What we look for',
+    helpContent: [
+      'Your property needs a legally-built main residence.',
+      'We check the city permit database automatically.',
+      "If there's an issue, you may need to resolve it before building an ADU.",
+    ],
+    checkKey: 'permits',
+    inputType: 'auto',
+  },
+  {
+    id: 'code_enforcement',
+    title: 'Any active code violations?',
+    subtitle: "We're checking for open code enforcement cases on your property.",
+    helpTitle: 'Good to know',
+    helpContent: [
+      'Active violations must be resolved before submitting ADU plans.',
+      'This is checked automatically against city records.',
+      'Most properties have no issues here.',
+    ],
+    checkKey: 'code_enforcement',
+    inputType: 'auto',
+  },
+  // Part 2: Property Designations
+  {
+    id: 'flood_zone',
+    title: "Let's check your flood zone status",
+    subtitle: 'Properties in certain flood zones have additional design requirements.',
+    helpTitle: 'Flood zone impact',
+    helpContent: [
+      'Zones A, AE, AH, or AO require special design considerations.',
+      'This affects foundation and elevation requirements.',
+      'You can still build an ADU, but plans must comply with Bulletin #211.',
+    ],
+    checkKey: 'flood_zone',
+    inputType: 'auto',
+  },
+  {
+    id: 'geohazard',
+    title: 'Checking for geological hazards',
+    subtitle: "We're verifying if your property is in a geohazard or landslide zone.",
+    helpTitle: 'What this means',
+    helpContent: [
+      'Properties in these zones need Geologic Hazard Clearance.',
+      'This is important for structural safety.',
+      'Contact Public Works at 408-535-7802 if flagged.',
+    ],
+    checkKey: 'geohazard',
+    inputType: 'auto',
+  },
+  {
+    id: 'wui_zone',
+    title: 'Wildfire risk assessment',
+    subtitle: 'Checking if your property is in a Wildland-Urban Interface zone.',
+    helpTitle: 'WUI requirements',
+    helpContent: [
+      'WUI zones require fire-resistant construction materials.',
+      'This affects siding, roofing, and vent specifications.',
+      'Your contractor will need to follow WUI Fire Conformance Policy.',
+    ],
+    checkKey: 'wui_zone',
+    inputType: 'auto',
+  },
+  {
+    id: 'historic',
+    title: 'Historic property check',
+    subtitle: "We're checking if your home is on the Historic Resources Inventory.",
+    helpTitle: 'Historic properties',
+    helpContent: [
+      'Historic homes have special design standards.',
+      'You may need to use Section 20.80.175(E) simplified standards.',
+      "This doesn't prevent an ADU, just affects design options.",
+    ],
+    checkKey: 'historic',
+    inputType: 'auto',
+  },
+  // Part 3: Your ADU Plans
+  {
+    id: 'property_type',
+    title: 'What type of property do you have?',
+    subtitle: 'This helps us calculate your ADU options.',
+    helpTitle: 'Why we ask',
+    helpContent: [
+      'Single-family homes have the most ADU flexibility.',
+      'Duplexes and multifamily have different rules.',
+      'Most San Jose ADUs are on single-family lots.',
+    ],
+    inputType: 'radio-cards',
+    options: [
+      { value: 'single-family', label: 'Single-Family Home', description: 'One main residence on the lot' },
+      { value: 'duplex', label: 'Duplex', description: 'Two units on the lot' },
+      { value: 'multifamily', label: 'Multifamily', description: 'Three or more units' },
+    ],
+  },
+  {
+    id: 'lot_size',
+    title: "What's your lot size?",
+    subtitle: 'You can find this on your property tax statement or title report.',
+    helpTitle: 'How lot size affects your ADU',
+    helpContent: [
+      'Lots under 9,000 sq ft: max ADU is 1,000 sq ft',
+      'Lots 9,000+ sq ft: max ADU is 1,200 sq ft',
+      "If you're unsure, 6,000 sq ft is a typical San Jose lot.",
+    ],
+    inputType: 'number',
+  },
+  {
+    id: 'main_home_size',
+    title: 'How big is your main home?',
+    subtitle: 'The living area in square feet (not including garage).',
+    helpTitle: 'Why this matters',
+    helpContent: [
+      'Attached ADUs are limited to 50% of main home size.',
+      'This helps us calculate your maximum ADU size.',
+      'Check your property records if unsure.',
+    ],
+    inputType: 'number',
+  },
+  {
+    id: 'adu_type',
+    title: 'What type of ADU are you considering?',
+    subtitle: 'Each type has different size limits and requirements.',
+    helpTitle: 'ADU types explained',
+    helpContent: [
+      'Detached: Separate building in your backyard',
+      'Attached: Added onto your existing home',
+      'Conversion: Transform existing space (garage, basement)',
+      'JADU: Small unit within your home (max 500 sq ft)',
+    ],
+    inputType: 'radio-cards',
+    options: [
+      { value: 'detached-new', label: 'Detached ADU', description: 'New standalone building' },
+      { value: 'attached-new', label: 'Attached ADU', description: 'Addition to main home' },
+      { value: 'conversion', label: 'Conversion', description: 'Convert existing space' },
+      { value: 'jadu', label: 'Junior ADU', description: 'Within main home, max 500 sq ft' },
+    ],
+  },
+  {
+    id: 'standards',
+    title: 'City or State development standards?',
+    subtitle: 'This is an important choice that affects your ADU size and placement.',
+    helpTitle: 'Key differences',
+    helpContent: [
+      'City: Larger ADUs (up to 1,200 sq ft), but more placement rules',
+      'State: Smaller ADUs (800 sq ft max), but more flexible placement',
+      'Most homeowners choose City standards for larger units.',
+    ],
+    inputType: 'radio-cards',
+    options: [
+      { value: 'city', label: 'City Standards', description: 'Up to 1,200 sq ft, specific setbacks' },
+      { value: 'state', label: 'State Standards', description: 'Up to 800 sq ft, flexible placement' },
+    ],
+  },
+  {
+    id: 'proposed_size',
+    title: 'What size ADU are you thinking?',
+    subtitle: "Enter your ideal size and we'll check if it's allowed.",
+    helpTitle: 'Size considerations',
+    helpContent: [
+      'ADUs under 750 sq ft avoid impact fees.',
+      "We'll show your maximum allowed size on the next screen.",
+      'You can always build smaller than the max.',
+    ],
+    inputType: 'number',
+  },
+  // Part 4: Fire Safety
+  {
+    id: 'address_visible',
+    title: 'Is your home address clearly visible from the street?',
+    subtitle: 'Fire safety requires emergency responders to find your property quickly.',
+    helpTitle: 'Address requirements',
+    helpContent: [
+      'Numbers should be at least 4 inches tall.',
+      'Must be visible from the street day and night.',
+      "If not, you'll need Form #302-Address Assignment Request.",
+    ],
+    inputType: 'yesno',
+  },
+  {
+    id: 'fire_sprinklers',
+    title: 'Does your main home have fire sprinklers?',
+    subtitle: 'This affects whether your ADU needs sprinklers too.',
+    helpTitle: 'Sprinkler rules',
+    helpContent: [
+      'If your main home has sprinklers, your ADU must too.',
+      'Most older homes do not have sprinklers.',
+      'Sprinklers add cost but may reduce insurance premiums.',
+    ],
+    inputType: 'yesno',
+  },
 ]
 
 // Debounce hook
@@ -85,36 +286,34 @@ function useDebounce<T>(value: T, delay: number): T {
 function calculateMaxADUSize(
   lotSize: number,
   mainHomeSize: number,
-  config: ADUConfig
+  aduType: string,
+  standards: string
 ): { maxSize: number; notes: string[] } {
   const notes: string[] = []
   let maxSize = 0
 
-  if (config.standards === 'city') {
-    if (config.aduType === 'jadu') {
+  if (standards === 'city') {
+    if (aduType === 'jadu') {
       maxSize = 500
       notes.push('JADUs are limited to 500 sq ft')
-    } else if (config.aduType === 'detached-new') {
+    } else if (aduType === 'detached-new') {
       maxSize = lotSize >= 9000 ? 1200 : 1000
-      notes.push(`Detached ADU on ${lotSize >= 9000 ? '≥9,000' : '<9,000'} sq ft lot`)
-    } else if (config.aduType === 'attached-new') {
+      notes.push(`Based on your ${lotSize.toLocaleString()} sq ft lot`)
+    } else if (aduType === 'attached-new') {
       const fiftyPercent = Math.floor(mainHomeSize * 0.5)
       const cap = lotSize >= 9000 ? 1200 : 1000
       maxSize = Math.min(fiftyPercent, cap)
-      notes.push(`Attached ADU limited to 50% of main home (${mainHomeSize} sq ft) = ${fiftyPercent} sq ft`)
-      notes.push(`Capped at ${cap} sq ft for lot size`)
+      notes.push(`50% of your ${mainHomeSize.toLocaleString()} sq ft home = ${fiftyPercent} sq ft`)
+      if (fiftyPercent > cap) notes.push(`Capped at ${cap} sq ft for your lot size`)
     } else {
       maxSize = lotSize >= 9000 ? 1200 : 1000
     }
   } else {
-    // State standards
-    if (config.aduType === 'jadu') {
+    if (aduType === 'jadu') {
       maxSize = 500
-      notes.push('JADUs are limited to 500 sq ft under state law')
-    } else if (config.aduType === 'conversion') {
-      maxSize = 0 // No limit for conversions
+    } else if (aduType === 'conversion') {
+      maxSize = 0
       notes.push('Conversions have no size limit - based on existing space')
-      notes.push('Up to 150 sq ft may be added for ingress/egress')
     } else {
       maxSize = 800
       notes.push('State standards limit new ADUs to 800 sq ft')
@@ -124,100 +323,78 @@ function calculateMaxADUSize(
   return { maxSize, notes }
 }
 
-// Pre-Approved ADU Eligibility Checker
-function checkPreApprovedEligibility(
-  report: ADUReport | null,
-  manualInputs: { hasFireSprinklers: boolean | null }
-): { eligible: boolean; reasons: string[]; benefits: string[] } {
+// Pre-approved eligibility checker
+function checkPreApprovedEligibility(report: ADUReport | null): { eligible: boolean; reasons: string[] } {
   const reasons: string[] = []
-  const benefits: string[] = []
   let eligible = true
 
-  if (!report) {
-    return { eligible: false, reasons: ['Property data not loaded'], benefits: [] }
-  }
+  if (!report) return { eligible: false, reasons: ['Property data not loaded'] }
 
-  // Check flood zone - must NOT be in flood zone
   const floodCheck = report.checks['flood_zone']
-  if (floodCheck?.success === false || (floodCheck?.data && (floodCheck.data as Record<string, unknown>).in_flood_zone)) {
+  if (floodCheck?.success === false) {
     eligible = false
     reasons.push('Property is in a flood zone')
   }
 
-  // Check geohazard - must NOT be in geohazard zone
   const geoCheck = report.checks['geohazard']
-  if (geoCheck?.success === false || (geoCheck?.data && (geoCheck.data as Record<string, unknown>).in_geohazard_zone)) {
+  if (geoCheck?.success === false) {
     eligible = false
-    reasons.push('Property is in a geohazard/landslide zone')
+    reasons.push('Property is in a geohazard zone')
   }
 
-  // Check WUI - must NOT be in Wildland-Urban Interface zone
   const wuiCheck = report.checks['wui_zone']
-  if (wuiCheck?.success === false || (wuiCheck?.data && (wuiCheck.data as Record<string, unknown>).in_wui_zone)) {
+  if (wuiCheck?.success === false) {
     eligible = false
-    reasons.push('Property is in a Wildland-Urban Interface (WUI) zone')
+    reasons.push('Property is in a WUI fire zone')
   }
 
-  // Check code enforcement - must NOT have active violations
   const codeCheck = report.checks['code_enforcement']
   if (codeCheck?.success === false) {
     eligible = false
-    reasons.push('Property has open code enforcement issues')
+    reasons.push('Has open code enforcement issues')
   }
 
-  // If fire sprinklers are required (main home has them), may need variance
-  if (manualInputs.hasFireSprinklers === true) {
-    reasons.push('Main home has sprinklers - ADU must also have sprinklers (verify with vendor)')
-  }
-
-  // Add benefits if eligible
-  if (eligible) {
-    benefits.push('Same-day permit possible with complete documents')
-    benefits.push('No plan modifications allowed (streamlined review)')
-    benefits.push('Pre-reviewed structural and fire safety compliance')
-    benefits.push('Reduced permit review time from weeks to days')
-  }
-
-  return { eligible, reasons, benefits }
+  return { eligible, reasons }
 }
 
 // Main Component
 export default function Home() {
-  // State
-  const [currentPart, setCurrentPart] = useState(0) // 0 = address entry, 1-5 = parts
+  // Flow state
+  const [step, setStep] = useState<'landing' | 'loading' | 'questions' | 'results'>('landing')
+  const [currentQuestion, setCurrentQuestion] = useState(0)
+  const [showCelebration, setShowCelebration] = useState(false)
+  const [celebrationMessage, setCelebrationMessage] = useState('')
+
+  // Address state
   const [address, setAddress] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [report, setReport] = useState<ADUReport | null>(null)
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([])
   const [showSuggestions, setShowSuggestions] = useState(false)
   const [loadingSuggestions, setLoadingSuggestions] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(-1)
 
-  // ADU Configuration
-  const [aduConfig, setAduConfig] = useState<ADUConfig>({
-    propertyType: 'single-family',
-    aduType: 'detached-new',
-    standards: 'city',
-    proposedSize: 800,
-  })
-  const [lotSize, setLotSize] = useState(6000)
-  const [mainHomeSize, setMainHomeSize] = useState(1800)
-  const [showVendorCatalog, setShowVendorCatalog] = useState(false)
+  // Report state
+  const [report, setReport] = useState<ADUReport | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
-  // Manual inputs for Part 4 & 5
-  const [manualInputs, setManualInputs] = useState({
-    addressVisible: null as boolean | null,
-    hasFireSprinklers: null as boolean | null,
-    treeRemoval: null as boolean | null,
-    proposedAduSize: 800,
+  // User answers
+  const [answers, setAnswers] = useState<Record<string, string | number | boolean | null>>({
+    property_type: 'single-family',
+    lot_size: 6000,
+    main_home_size: 1800,
+    adu_type: 'detached-new',
+    standards: 'city',
+    proposed_size: 800,
+    address_visible: null,
+    fire_sprinklers: null,
   })
+
+  const [showVendorCatalog, setShowVendorCatalog] = useState(false)
 
   const inputRef = useRef<HTMLInputElement>(null)
   const suggestionsRef = useRef<HTMLDivElement>(null)
   const debouncedAddress = useDebounce(address, 300)
 
-  // Fetch address suggestions
+  // Fetch suggestions
   const fetchSuggestions = useCallback(async (query: string) => {
     if (query.length < 3) {
       setSuggestions([])
@@ -251,7 +428,7 @@ export default function Home() {
         }
       }
     } catch (err) {
-      console.error('Failed to fetch suggestions:', err)
+      console.error('Suggestions error:', err)
     } finally {
       setLoadingSuggestions(false)
     }
@@ -263,9 +440,9 @@ export default function Home() {
   }, [debouncedAddress, fetchSuggestions])
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (suggestionsRef.current && !suggestionsRef.current.contains(event.target as Node) &&
-          inputRef.current && !inputRef.current.contains(event.target as Node)) {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (suggestionsRef.current && !suggestionsRef.current.contains(e.target as Node) &&
+          inputRef.current && !inputRef.current.contains(e.target as Node)) {
         setShowSuggestions(false)
       }
     }
@@ -285,11 +462,11 @@ export default function Home() {
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault()
-        setSelectedIndex(prev => prev < suggestions.length - 1 ? prev + 1 : prev)
+        setSelectedIndex(prev => Math.min(prev + 1, suggestions.length - 1))
         break
       case 'ArrowUp':
         e.preventDefault()
-        setSelectedIndex(prev => prev > 0 ? prev - 1 : -1)
+        setSelectedIndex(prev => Math.max(prev - 1, -1))
         break
       case 'Enter':
         if (selectedIndex >= 0) {
@@ -303,11 +480,11 @@ export default function Home() {
     }
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleStart = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!address.trim()) return
 
-    setLoading(true)
+    setStep('loading')
     setError(null)
 
     try {
@@ -322,867 +499,487 @@ export default function Home() {
 
       const data = await response.json()
       setReport(data)
-      setCurrentPart(1) // Move to Part 1
+      setCurrentQuestion(0)
+      setStep('questions')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred')
-    } finally {
-      setLoading(false)
+      setStep('landing')
     }
   }
 
-  const handleExampleClick = (addr: string) => {
-    setAddress(addr)
-    inputRef.current?.focus()
+  const getCheckStatus = (key: string): boolean | null => {
+    if (!report?.checks[key]) return null
+    return report.checks[key].success
   }
 
-  // Helper functions
-  const getCheckStatus = (key: string): 'pass' | 'fail' | 'warning' | 'unknown' => {
-    if (!report?.checks[key]) return 'unknown'
-    const check = report.checks[key]
-    if (check.success) return 'pass'
-    if (check.source_type === 'manual') return 'warning'
-    return 'fail'
-  }
+  const currentQ = QUESTIONS[currentQuestion]
+  const progress = ((currentQuestion + 1) / QUESTIONS.length) * 100
 
-  const getCheckData = (key: string) => report?.checks[key]
-
-  const aduSizeResult = calculateMaxADUSize(lotSize, mainHomeSize, aduConfig)
-  const preApprovedEligibility = checkPreApprovedEligibility(report, manualInputs)
-
-  // Render helpers
-  const renderStatusIcon = (status: 'pass' | 'fail' | 'warning' | 'unknown') => {
-    switch (status) {
-      case 'pass': return <span className="status-icon pass">✓</span>
-      case 'fail': return <span className="status-icon fail">✗</span>
-      case 'warning': return <span className="status-icon warning">!</span>
-      default: return <span className="status-icon unknown">?</span>
+  const handleNext = () => {
+    // Check for section completion celebrations
+    const sectionBreaks = [3, 7, 13, 15] // End of each section
+    if (sectionBreaks.includes(currentQuestion)) {
+      const messages = [
+        "Great! Your property qualifies. Let's check a few more things.",
+        "Perfect! No major designation issues. Now let's plan your ADU.",
+        "Excellent! Your ADU configuration looks good.",
+        "Almost done! Just reviewing fire safety.",
+      ]
+      setCelebrationMessage(messages[sectionBreaks.indexOf(currentQuestion)])
+      setShowCelebration(true)
+      setTimeout(() => {
+        setShowCelebration(false)
+        if (currentQuestion < QUESTIONS.length - 1) {
+          setCurrentQuestion(currentQuestion + 1)
+        } else {
+          setStep('results')
+        }
+      }, 2000)
+    } else if (currentQuestion < QUESTIONS.length - 1) {
+      setCurrentQuestion(currentQuestion + 1)
+    } else {
+      setStep('results')
     }
   }
 
-  const renderCheckItem = (
-    number: number,
-    title: string,
-    description: string,
-    checkKey: string,
-    actionIfNo?: string
-  ) => {
-    const status = getCheckStatus(checkKey)
-    const data = getCheckData(checkKey)
+  const handleBack = () => {
+    if (currentQuestion > 0) {
+      setCurrentQuestion(currentQuestion - 1)
+    } else {
+      setStep('landing')
+    }
+  }
 
+  const handleAnswer = (value: string | number | boolean) => {
+    setAnswers(prev => ({ ...prev, [currentQ.id]: value }))
+  }
+
+  const canContinue = () => {
+    if (currentQ.inputType === 'auto') return true
+    if (currentQ.inputType === 'yesno') return answers[currentQ.id] !== null
+    if (currentQ.inputType === 'number') return typeof answers[currentQ.id] === 'number' && (answers[currentQ.id] as number) > 0
+    if (currentQ.inputType === 'radio-cards' || currentQ.inputType === 'select') return answers[currentQ.id] !== undefined
+    return true
+  }
+
+  const aduCalc = calculateMaxADUSize(
+    answers.lot_size as number,
+    answers.main_home_size as number,
+    answers.adu_type as string,
+    answers.standards as string
+  )
+
+  const preApproved = checkPreApprovedEligibility(report)
+
+  // Get section name for progress
+  const getSectionName = () => {
+    if (currentQuestion < 3) return 'Property Qualification'
+    if (currentQuestion < 7) return 'Property Designations'
+    if (currentQuestion < 13) return 'Your ADU Plans'
+    return 'Fire Safety'
+  }
+
+  // ============ RENDER ============
+
+  // Landing Page
+  if (step === 'landing') {
     return (
-      <div className={`checklist-item ${status}`}>
-        <div className="checklist-number">{number}</div>
-        <div className="checklist-content">
-          <div className="checklist-header">
-            <h4>{title}</h4>
-            {renderStatusIcon(status)}
+      <div className="tt-page">
+        <header className="tt-header">
+          <div className="tt-logo">ADU<span>Check</span></div>
+        </header>
+
+        <main className="tt-landing">
+          <div className="tt-landing-content">
+            <h1>Find out if you can build an ADU</h1>
+            <p className="tt-tagline">Answer a few questions and get your personalized ADU eligibility report in minutes.</p>
+
+            <form onSubmit={handleStart} className="tt-address-form">
+              <label>Enter your San Jose property address</label>
+              <div className="tt-input-wrapper">
+                <input
+                  ref={inputRef}
+                  type="text"
+                  placeholder="e.g., 123 Main St, San Jose, CA"
+                  value={address}
+                  onChange={(e) => { setAddress(e.target.value); setSelectedIndex(-1) }}
+                  onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
+                  onKeyDown={handleKeyDown}
+                  autoComplete="off"
+                />
+                {loadingSuggestions && <div className="tt-input-spinner" />}
+                {showSuggestions && suggestions.length > 0 && (
+                  <div ref={suggestionsRef} className="tt-suggestions">
+                    {suggestions.map((s, i) => (
+                      <div
+                        key={s.place_id}
+                        className={`tt-suggestion ${i === selectedIndex ? 'selected' : ''}`}
+                        onClick={() => handleSelectSuggestion(s)}
+                        onMouseEnter={() => setSelectedIndex(i)}
+                      >
+                        {s.display_name}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {error && <p className="tt-error">{error}</p>}
+              <button type="submit" className="tt-cta" disabled={!address.trim()}>
+                Start My ADU Check
+              </button>
+            </form>
+
+            <div className="tt-trust">
+              <div className="tt-trust-item">
+                <span className="tt-check-icon">✓</span>
+                Free to use
+              </div>
+              <div className="tt-trust-item">
+                <span className="tt-check-icon">✓</span>
+                Based on official San Jose requirements
+              </div>
+              <div className="tt-trust-item">
+                <span className="tt-check-icon">✓</span>
+                Takes about 5 minutes
+              </div>
+            </div>
           </div>
-          <p className="checklist-description">{description}</p>
-          {data?.notes && <p className="checklist-notes">{data.notes}</p>}
-          {data?.data && (
-            <div className="checklist-data">
-              <pre>{JSON.stringify(data.data, null, 2)}</pre>
+
+          <div className="tt-landing-visual">
+            <div className="tt-preview-card">
+              <div className="tt-preview-header">Your ADU Report</div>
+              <div className="tt-preview-item pass"><span>✓</span> Property qualifies</div>
+              <div className="tt-preview-item pass"><span>✓</span> No flood zone issues</div>
+              <div className="tt-preview-item pass"><span>✓</span> Same-day permit eligible</div>
+              <div className="tt-preview-size">Max Size: <strong>1,200 sq ft</strong></div>
             </div>
-          )}
-          {status === 'fail' && actionIfNo && (
-            <div className="checklist-action">
-              <strong>Action Required:</strong> {actionIfNo}
-            </div>
-          )}
+          </div>
+        </main>
+      </div>
+    )
+  }
+
+  // Loading
+  if (step === 'loading') {
+    return (
+      <div className="tt-page">
+        <div className="tt-loading">
+          <div className="tt-loading-spinner" />
+          <h2>Analyzing your property...</h2>
+          <p>Checking city records for {address}</p>
+          <div className="tt-loading-steps">
+            <div className="tt-loading-step active">Verifying address</div>
+            <div className="tt-loading-step">Checking permits</div>
+            <div className="tt-loading-step">Reviewing zoning</div>
+            <div className="tt-loading-step">Analyzing hazards</div>
+          </div>
         </div>
       </div>
     )
   }
 
-  // Landing page (Part 0)
-  if (currentPart === 0) {
+  // Celebration overlay
+  if (showCelebration) {
     return (
-      <div className="page">
-        <section className="hero">
-          <div className="hero-content">
-            <div className="hero-badge">San Jose ADU Universal Checklist</div>
-            <h1 className="hero-title">
-              Automate Your<br />
-              <span className="gradient-text">ADU Eligibility Check</span>
-            </h1>
-            <p className="hero-subtitle">
-              Complete the official 5-part ADU checklist in minutes instead of hours.
-              We automatically verify 15+ requirements against city databases.
-            </p>
+      <div className="tt-page">
+        <div className="tt-celebration">
+          <div className="tt-celebration-icon">🎉</div>
+          <h2>{celebrationMessage}</h2>
+        </div>
+      </div>
+    )
+  }
 
-            <form className="hero-search" onSubmit={handleSubmit}>
-              <div className="search-input-wrapper">
-                <div className="search-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-                  </svg>
-                </div>
-                <div className="autocomplete-wrapper">
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    placeholder="Enter your San Jose property address..."
-                    value={address}
-                    onChange={(e) => { setAddress(e.target.value); setSelectedIndex(-1) }}
-                    onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
-                    onKeyDown={handleKeyDown}
-                    disabled={loading}
-                    autoComplete="off"
-                    className="search-input"
-                  />
-                  {loadingSuggestions && (
-                    <div className="autocomplete-loading"><div className="autocomplete-spinner" /></div>
-                  )}
-                  {showSuggestions && suggestions.length > 0 && (
-                    <div ref={suggestionsRef} className="autocomplete-suggestions">
-                      {suggestions.map((suggestion, index) => (
-                        <div
-                          key={suggestion.place_id}
-                          className={`autocomplete-item ${index === selectedIndex ? 'selected' : ''}`}
-                          onClick={() => handleSelectSuggestion(suggestion)}
-                          onMouseEnter={() => setSelectedIndex(index)}
-                        >
-                          <span className="suggestion-icon">📍</span>
-                          {suggestion.display_name}
+  // Question Flow
+  if (step === 'questions') {
+    return (
+      <div className="tt-page">
+        <header className="tt-question-header">
+          <button className="tt-back-link" onClick={handleBack}>
+            ← Back
+          </button>
+          <div className="tt-progress-container">
+            <div className="tt-progress-bar">
+              <div className="tt-progress-fill" style={{ width: `${progress}%` }} />
+            </div>
+            <span className="tt-progress-text">{getSectionName()}</span>
+          </div>
+        </header>
+
+        <main className="tt-question-layout">
+          <div className="tt-question-main">
+            <div className="tt-question-content">
+              <h1>{currentQ.title}</h1>
+              <p className="tt-question-subtitle">{currentQ.subtitle}</p>
+
+              <div className="tt-answer-area">
+                {/* Auto-check display */}
+                {currentQ.inputType === 'auto' && currentQ.checkKey && (
+                  <div className={`tt-auto-result ${getCheckStatus(currentQ.checkKey) === true ? 'pass' : getCheckStatus(currentQ.checkKey) === false ? 'fail' : 'checking'}`}>
+                    {getCheckStatus(currentQ.checkKey) === true && (
+                      <>
+                        <div className="tt-result-icon">✓</div>
+                        <div className="tt-result-text">
+                          <strong>Looks good!</strong>
+                          <span>No issues found.</span>
                         </div>
-                      ))}
+                      </>
+                    )}
+                    {getCheckStatus(currentQ.checkKey) === false && (
+                      <>
+                        <div className="tt-result-icon fail">!</div>
+                        <div className="tt-result-text">
+                          <strong>Heads up</strong>
+                          <span>This may require additional steps. We&apos;ll explain at the end.</span>
+                        </div>
+                      </>
+                    )}
+                    {getCheckStatus(currentQ.checkKey) === null && (
+                      <>
+                        <div className="tt-result-icon checking">?</div>
+                        <div className="tt-result-text">
+                          <strong>Checking...</strong>
+                          <span>Verifying against city records.</span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
+
+                {/* Yes/No buttons */}
+                {currentQ.inputType === 'yesno' && (
+                  <div className="tt-yesno-buttons">
+                    <button
+                      className={`tt-yesno ${answers[currentQ.id] === true ? 'selected' : ''}`}
+                      onClick={() => handleAnswer(true)}
+                    >
+                      Yes
+                    </button>
+                    <button
+                      className={`tt-yesno ${answers[currentQ.id] === false ? 'selected' : ''}`}
+                      onClick={() => handleAnswer(false)}
+                    >
+                      No
+                    </button>
+                  </div>
+                )}
+
+                {/* Number input */}
+                {currentQ.inputType === 'number' && (
+                  <div className="tt-number-input">
+                    <input
+                      type="number"
+                      value={answers[currentQ.id] as number || ''}
+                      onChange={(e) => handleAnswer(Number(e.target.value))}
+                      placeholder="Enter amount"
+                    />
+                    <span className="tt-number-unit">sq ft</span>
+                  </div>
+                )}
+
+                {/* Radio cards */}
+                {currentQ.inputType === 'radio-cards' && currentQ.options && (
+                  <div className="tt-radio-cards">
+                    {currentQ.options.map(opt => (
+                      <button
+                        key={opt.value}
+                        className={`tt-radio-card ${answers[currentQ.id] === opt.value ? 'selected' : ''}`}
+                        onClick={() => handleAnswer(opt.value)}
+                      >
+                        <div className="tt-radio-card-label">{opt.label}</div>
+                        {opt.description && <div className="tt-radio-card-desc">{opt.description}</div>}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {/* Show calculated max size after proposed_size question */}
+                {currentQ.id === 'proposed_size' && (
+                  <div className="tt-size-result">
+                    <div className="tt-size-max">
+                      Your maximum allowed: <strong>{aduCalc.maxSize > 0 ? `${aduCalc.maxSize.toLocaleString()} sq ft` : 'No limit (conversion)'}</strong>
                     </div>
-                  )}
-                </div>
-                <button type="submit" className="search-button" disabled={loading || !address.trim()}>
-                  {loading ? <div className="button-spinner" /> : 'Start Checklist'}
+                    {aduCalc.notes.map((n, i) => <p key={i} className="tt-size-note">{n}</p>)}
+                    {(answers.proposed_size as number) > aduCalc.maxSize && aduCalc.maxSize > 0 && (
+                      <p className="tt-size-warning">⚠️ Your proposed size exceeds the maximum</p>
+                    )}
+                    {(answers.proposed_size as number) >= 750 && (
+                      <p className="tt-size-fee">💰 ADUs ≥750 sq ft require impact fees</p>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="tt-navigation">
+                <button className="tt-continue" onClick={handleNext} disabled={!canContinue()}>
+                  Continue
                 </button>
               </div>
-            </form>
-
-            {error && <div className="error-inline">{error}</div>}
-
-            <div className="examples">
-              <span className="examples-label">Try an example:</span>
-              <div className="examples-list">
-                {EXAMPLE_ADDRESSES.map((addr, i) => (
-                  <button key={i} className="example-button" onClick={() => handleExampleClick(addr)}>
-                    {addr.split(',')[0]}
-                  </button>
-                ))}
-              </div>
             </div>
+          </div>
 
-            {/* Checklist Preview */}
-            <div className="checklist-preview">
-              <h3>The 5-Part Official Checklist</h3>
-              <div className="preview-parts">
-                {CHECKLIST_PARTS.map((part) => (
-                  <div key={part.id} className="preview-part">
-                    <span className="part-icon">{part.icon}</span>
-                    <span className="part-title">{part.title}</span>
+          <aside className="tt-help-panel">
+            <h3>{currentQ.helpTitle}</h3>
+            <ul>
+              {currentQ.helpContent.map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ul>
+          </aside>
+        </main>
+      </div>
+    )
+  }
+
+  // Results Page
+  return (
+    <div className="tt-page">
+      <header className="tt-results-header">
+        <div className="tt-logo">ADU<span>Check</span></div>
+        <button className="tt-start-over" onClick={() => { setStep('landing'); setCurrentQuestion(0) }}>
+          Check Another Property
+        </button>
+      </header>
+
+      <main className="tt-results">
+        <div className="tt-results-hero">
+          <div className="tt-results-icon">🏠</div>
+          <h1>Your ADU Eligibility Report</h1>
+          <p className="tt-results-address">{address}</p>
+        </div>
+
+        {/* Pre-approved fast track */}
+        <section className={`tt-fasttrack ${preApproved.eligible ? 'eligible' : ''}`}>
+          <div className="tt-fasttrack-badge">
+            {preApproved.eligible ? '🚀 Same-Day Permit Eligible' : '📋 Standard Review Required'}
+          </div>
+          <h2>{preApproved.eligible ? 'Great news! You qualify for the fast track.' : 'Your property requires standard review.'}</h2>
+          {preApproved.eligible ? (
+            <p>Your property qualifies for San Jose&apos;s Pre-Approved ADU Program. Choose a pre-approved vendor and get your permit in as little as <strong>one day</strong>.</p>
+          ) : (
+            <>
+              <p>A few factors require additional review:</p>
+              <ul>
+                {preApproved.reasons.map((r, i) => <li key={i}>{r}</li>)}
+              </ul>
+            </>
+          )}
+          {preApproved.eligible && (
+            <button className="tt-view-vendors" onClick={() => setShowVendorCatalog(!showVendorCatalog)}>
+              {showVendorCatalog ? 'Hide Vendors' : 'View Pre-Approved Vendors'}
+            </button>
+          )}
+        </section>
+
+        {/* Vendor catalog */}
+        {showVendorCatalog && (
+          <section className="tt-vendors">
+            <h3>Pre-Approved ADU Vendors</h3>
+            <p>These companies have plans pre-approved by San Jose for expedited permitting.</p>
+            <div className="tt-vendor-grid">
+              {PREAPPROVED_VENDORS.map((v, i) => (
+                <div key={i} className="tt-vendor-card">
+                  <div className="tt-vendor-name">{v.name}</div>
+                  <div className="tt-vendor-sizes">{v.sizes}</div>
+                  <div className="tt-vendor-plans">
+                    {v.plans.map((p, j) => <span key={j}>{p}</span>)}
                   </div>
-                ))}
-              </div>
+                  {v.website && (
+                    <a href={v.website} target="_blank" rel="noopener noreferrer" className="tt-vendor-link">
+                      Get a Quote →
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Size Summary */}
+        <section className="tt-size-summary">
+          <h3>Your ADU Configuration</h3>
+          <div className="tt-size-grid">
+            <div className="tt-size-card main">
+              <div className="tt-size-label">Maximum ADU Size</div>
+              <div className="tt-size-value">{aduCalc.maxSize > 0 ? `${aduCalc.maxSize.toLocaleString()} sq ft` : 'Based on space'}</div>
+            </div>
+            <div className="tt-size-card">
+              <div className="tt-size-label">Your Proposed Size</div>
+              <div className="tt-size-value">{(answers.proposed_size as number).toLocaleString()} sq ft</div>
+            </div>
+            <div className="tt-size-card">
+              <div className="tt-size-label">ADU Type</div>
+              <div className="tt-size-value">{(answers.adu_type as string).replace('-', ' ')}</div>
+            </div>
+            <div className="tt-size-card">
+              <div className="tt-size-label">Standards</div>
+              <div className="tt-size-value">{answers.standards === 'city' ? 'City' : 'State'}</div>
             </div>
           </div>
         </section>
 
-        <footer className="footer">
-          <div className="container">
-            <p>Based on San Jose Bulletin #210 - ADU Universal Checklist</p>
-            <p className="footer-disclaimer">
-              This tool provides preliminary information only. Always verify with the City of San Jose.
-            </p>
+        {/* Checklist summary */}
+        <section className="tt-checklist-summary">
+          <h3>Property Checks</h3>
+          <div className="tt-check-grid">
+            {['in_san_jose', 'permits', 'code_enforcement', 'flood_zone', 'geohazard', 'wui_zone', 'historic'].map(key => {
+              const status = getCheckStatus(key)
+              const labels: Record<string, string> = {
+                in_san_jose: 'In San Jose',
+                permits: 'Permits on file',
+                code_enforcement: 'No code violations',
+                flood_zone: 'Flood zone clear',
+                geohazard: 'No geological hazards',
+                wui_zone: 'Not in fire zone',
+                historic: 'Not historic property',
+              }
+              return (
+                <div key={key} className={`tt-check-item ${status === true ? 'pass' : status === false ? 'fail' : 'unknown'}`}>
+                  <span className="tt-check-icon">{status === true ? '✓' : status === false ? '!' : '?'}</span>
+                  {labels[key]}
+                </div>
+              )
+            })}
           </div>
-        </footer>
-      </div>
-    )
-  }
+        </section>
 
-  // Loading state
-  if (loading) {
-    return (
-      <div className="page">
-        <div className="container">
-          <div className="loading-card">
-            <div className="spinner" />
-            <h2>Analyzing Property...</h2>
-            <p>Checking 15+ data sources for {address}</p>
-            <p className="loading-subtext">This may take 15-30 seconds</p>
-          </div>
-        </div>
-      </div>
-    )
-  }
+        {/* Next steps */}
+        <section className="tt-next-steps">
+          <h3>Next Steps</h3>
+          <ol>
+            <li>
+              <strong>Contact an ADU professional</strong>
+              <p>Get quotes from pre-approved vendors or local architects.</p>
+            </li>
+            <li>
+              <strong>Request water flow info</strong>
+              <p>Contact your water company for hydrant flow data (1,000 gpm at 20 psi).</p>
+            </li>
+            <li>
+              <strong>Prepare your submittal</strong>
+              <p>Review San Jose Bulletin #211 for complete plan requirements.</p>
+            </li>
+            <li>
+              <strong>Submit your application</strong>
+              <p>Visit sjpermits.org to begin the permit process.</p>
+            </li>
+          </ol>
+        </section>
 
-  // Checklist Parts
-  return (
-    <div className="page checklist-page">
-      {/* Progress Header */}
-      <header className="checklist-header">
-        <div className="container">
-          <div className="header-top">
-            <button className="back-button" onClick={() => setCurrentPart(0)}>
-              ← New Address
-            </button>
-            <h1>{address}</h1>
-          </div>
-          <div className="progress-bar">
-            {CHECKLIST_PARTS.map((part) => (
-              <button
-                key={part.id}
-                className={`progress-step ${currentPart === part.id ? 'active' : ''} ${currentPart > part.id ? 'completed' : ''}`}
-                onClick={() => setCurrentPart(part.id)}
-              >
-                <span className="step-icon">{part.icon}</span>
-                <span className="step-title">{part.title}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </header>
+        {/* CTA */}
+        <section className="tt-cta-section">
+          <h3>Ready to start your ADU project?</h3>
+          <p>Get quotes from pre-approved vendors who can help you build faster.</p>
+          <button className="tt-cta-button" onClick={() => setShowVendorCatalog(true)}>
+            View Pre-Approved Vendors
+          </button>
+        </section>
 
-      <main className="checklist-main">
-        <div className="container">
-
-          {/* PART 1: Property Qualification */}
-          {currentPart === 1 && (
-            <section className="checklist-section">
-              <div className="section-header">
-                <h2>Part 1: Does Your Property Qualify?</h2>
-                <p>These are the basic requirements for building an ADU in San Jose.</p>
-              </div>
-
-              <div className="checklist-items">
-                {renderCheckItem(
-                  1,
-                  'Is the property in San Jose?',
-                  'ADUs must be within San Jose city limits.',
-                  'in_san_jose',
-                  'Please work with the appropriate jurisdiction for your property.'
-                )}
-                {renderCheckItem(
-                  2,
-                  'Is the main home permitted?',
-                  'The property must have a legally-built main residence with approved permits.',
-                  'permits',
-                  'An ADU is not allowed without a permitted main residence. Email ZoningQuestions@sanjoseca.gov for help.'
-                )}
-                {renderCheckItem(
-                  3,
-                  'Are there active code enforcement issues?',
-                  'Any active Code Enforcement complaints must be resolved before submitting ADU plans.',
-                  'code_enforcement',
-                  'Email BuildingCodeCompliance@sanjoseca.gov to resolve the issue.'
-                )}
-              </div>
-
-              <div className="section-nav">
-                <button className="nav-button secondary" onClick={() => setCurrentPart(0)}>
-                  ← Back
-                </button>
-                <button className="nav-button primary" onClick={() => setCurrentPart(2)}>
-                  Continue to Part 2 →
-                </button>
-              </div>
-            </section>
-          )}
-
-          {/* PART 2: Property Designations */}
-          {currentPart === 2 && (
-            <section className="checklist-section">
-              <div className="section-header">
-                <h2>Part 2: Property Designations</h2>
-                <p>These designations affect the design requirements for your ADU.</p>
-              </div>
-
-              <div className="checklist-items">
-                {renderCheckItem(
-                  4,
-                  'Flood Zone Status',
-                  'Properties in flood zones A, AE, AH, or AO have additional design requirements.',
-                  'flood_zone',
-                  'Your plans must follow flood zone design requirements in Bulletin #211.'
-                )}
-                {renderCheckItem(
-                  5,
-                  'Geohazards or Seismic Hazards',
-                  'Properties in geohazard or landslide zones require Geologic Hazard Clearance.',
-                  'geohazard',
-                  'Visit the Public Works Geological Hazard webpage. Call 408-535-7802.'
-                )}
-                {renderCheckItem(
-                  6,
-                  'Historic Property',
-                  'Properties on the Historic Resources Inventory have special design standards.',
-                  'historic',
-                  'If using City Standards, apply simplified design standards in Section 20.80.175(E).'
-                )}
-                {renderCheckItem(
-                  7,
-                  'Wildland-Urban Interface Zone (WUI)',
-                  'Properties in WUI zones must comply with fire-resistant construction requirements.',
-                  'wui_zone',
-                  'Construction must comply with all WUI Fire Conformance Policy requirements.'
-                )}
-                {renderCheckItem(
-                  8,
-                  'Easements',
-                  'Dedicated easements may restrict where you can build.',
-                  'easements',
-                  'Check your title report for easement requirements. No construction is typically allowed within easement areas.'
-                )}
-                {renderCheckItem(
-                  9,
-                  'Demolished Pool (Nonbuildable Area)',
-                  'Former pool locations may require special foundation considerations.',
-                  'demolished_pool',
-                  'Include pool demolition documents or geotechnical report in your submittal.'
-                )}
-              </div>
-
-              <div className="section-nav">
-                <button className="nav-button secondary" onClick={() => setCurrentPart(1)}>
-                  ← Part 1
-                </button>
-                <button className="nav-button primary" onClick={() => setCurrentPart(3)}>
-                  Continue to Part 3 →
-                </button>
-              </div>
-            </section>
-          )}
-
-          {/* PART 3: Development Standards */}
-          {currentPart === 3 && (
-            <section className="checklist-section">
-              <div className="section-header">
-                <h2>Part 3: Development Standards</h2>
-                <p>Choose City or State standards and calculate your maximum ADU size.</p>
-              </div>
-
-              {/* Property Configuration */}
-              <div className="config-card">
-                <h3>Property Information</h3>
-                <div className="config-grid">
-                  <div className="config-field">
-                    <label>Property Type</label>
-                    <select
-                      value={aduConfig.propertyType}
-                      onChange={(e) => setAduConfig({ ...aduConfig, propertyType: e.target.value as ADUConfig['propertyType'] })}
-                    >
-                      <option value="single-family">Single-Family</option>
-                      <option value="duplex">Duplex</option>
-                      <option value="multifamily">Multifamily</option>
-                    </select>
-                  </div>
-                  <div className="config-field">
-                    <label>Lot Size (sq ft)</label>
-                    <input
-                      type="number"
-                      value={lotSize}
-                      onChange={(e) => setLotSize(Number(e.target.value))}
-                    />
-                  </div>
-                  <div className="config-field">
-                    <label>Main Home Size (sq ft)</label>
-                    <input
-                      type="number"
-                      value={mainHomeSize}
-                      onChange={(e) => setMainHomeSize(Number(e.target.value))}
-                    />
-                  </div>
-                  <div className="config-field">
-                    <label>ADU Type</label>
-                    <select
-                      value={aduConfig.aduType}
-                      onChange={(e) => setAduConfig({ ...aduConfig, aduType: e.target.value as ADUConfig['aduType'] })}
-                    >
-                      <option value="detached-new">Detached (New Construction)</option>
-                      <option value="attached-new">Attached (New Construction)</option>
-                      <option value="conversion">Conversion (Existing Space)</option>
-                      <option value="jadu">Junior ADU (JADU)</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              {/* Standards Comparison */}
-              <div className="standards-comparison">
-                <h3>City vs State Standards</h3>
-                <div className="comparison-table">
-                  <div
-                    className={`comparison-option ${aduConfig.standards === 'city' ? 'selected' : ''}`}
-                    onClick={() => setAduConfig({ ...aduConfig, standards: 'city' })}
-                  >
-                    <div className="option-header">
-                      <input type="radio" checked={aduConfig.standards === 'city'} readOnly />
-                      <h4>City Standards</h4>
-                    </div>
-                    <ul>
-                      <li><strong>Max Size:</strong> {lotSize >= 9000 ? '1,200' : '1,000'} sq ft</li>
-                      <li><strong>Setbacks:</strong> 0 ft (1st floor), 4 ft (2nd floor)</li>
-                      <li><strong>Height:</strong> 18-25 ft</li>
-                      <li><strong>Rear Yard:</strong> Max 40% coverage</li>
-                      <li><strong>Siting:</strong> Behind main home or 45 ft setback</li>
-                      <li className="note">Must comply with historic property regulations if applicable</li>
-                    </ul>
-                  </div>
-                  <div
-                    className={`comparison-option ${aduConfig.standards === 'state' ? 'selected' : ''}`}
-                    onClick={() => setAduConfig({ ...aduConfig, standards: 'state' })}
-                  >
-                    <div className="option-header">
-                      <input type="radio" checked={aduConfig.standards === 'state'} readOnly />
-                      <h4>State Standards</h4>
-                    </div>
-                    <ul>
-                      <li><strong>Max Size:</strong> 800 sq ft (new), unlimited (conversion)</li>
-                      <li><strong>Setbacks:</strong> 4 ft all sides</li>
-                      <li><strong>Height:</strong> 18 ft (+2 ft for pitched roof)</li>
-                      <li><strong>No rear yard limit</strong></li>
-                      <li><strong>Front setback:</strong> May encroach if needed for 800 sf</li>
-                      <li className="note">No historic property restrictions</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-
-              {/* Size Calculator Result */}
-              <div className="calculator-result">
-                <h3>Your Maximum ADU Size</h3>
-                <div className="result-box">
-                  <div className="result-size">
-                    {aduSizeResult.maxSize > 0 ? (
-                      <><span className="size-number">{aduSizeResult.maxSize.toLocaleString()}</span> sq ft</>
-                    ) : (
-                      <span>Based on existing space</span>
-                    )}
-                  </div>
-                  <div className="result-notes">
-                    {aduSizeResult.notes.map((note, i) => (
-                      <p key={i}>• {note}</p>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Proposed Size Input */}
-                <div className="proposed-size">
-                  <label>Your Proposed ADU Size (sq ft)</label>
-                  <input
-                    type="number"
-                    value={aduConfig.proposedSize}
-                    onChange={(e) => setAduConfig({ ...aduConfig, proposedSize: Number(e.target.value) })}
-                  />
-                  {aduSizeResult.maxSize > 0 && aduConfig.proposedSize > aduSizeResult.maxSize && (
-                    <p className="size-warning">
-                      ⚠️ Your proposed size exceeds the maximum of {aduSizeResult.maxSize} sq ft
-                    </p>
-                  )}
-                  {aduConfig.proposedSize >= 750 && (
-                    <p className="fee-notice">
-                      💰 ADUs ≥750 sq ft require school and parkland impact fees
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="section-nav">
-                <button className="nav-button secondary" onClick={() => setCurrentPart(2)}>
-                  ← Part 2
-                </button>
-                <button className="nav-button primary" onClick={() => setCurrentPart(4)}>
-                  Continue to Part 4 →
-                </button>
-              </div>
-            </section>
-          )}
-
-          {/* PART 4: Fire Safety */}
-          {currentPart === 4 && (
-            <section className="checklist-section">
-              <div className="section-header">
-                <h2>Part 4: Fire Safety & Emergency Access</h2>
-                <p>The Fire Bureau will review your plans for California Fire Code compliance.</p>
-              </div>
-
-              <div className="checklist-items">
-                {/* Manual: Address Visibility */}
-                <div className={`checklist-item ${manualInputs.addressVisible === null ? 'unknown' : manualInputs.addressVisible ? 'pass' : 'warning'}`}>
-                  <div className="checklist-number">10</div>
-                  <div className="checklist-content">
-                    <div className="checklist-header">
-                      <h4>ADU Address Visibility</h4>
-                      {manualInputs.addressVisible !== null && renderStatusIcon(manualInputs.addressVisible ? 'pass' : 'warning')}
-                    </div>
-                    <p className="checklist-description">
-                      Is the existing home address legible and visible from the street?
-                    </p>
-                    <div className="manual-input">
-                      <button
-                        className={manualInputs.addressVisible === true ? 'selected' : ''}
-                        onClick={() => setManualInputs({ ...manualInputs, addressVisible: true })}
-                      >Yes</button>
-                      <button
-                        className={manualInputs.addressVisible === false ? 'selected' : ''}
-                        onClick={() => setManualInputs({ ...manualInputs, addressVisible: false })}
-                      >No</button>
-                    </div>
-                    <p className="checklist-notes">
-                      To obtain an ADU Address, complete Form #302-Address Assignment Request
-                    </p>
-                  </div>
-                </div>
-
-                {/* Automated: Fire access distance */}
-                {renderCheckItem(
-                  11,
-                  'ADU Access Distance',
-                  'Is the distance from street curb to farthest ADU side ≤200 feet along a 3-foot clear path?',
-                  'fire_distances',
-                  'You may need a Fire Variance. Call 408-535-7750 for information.'
-                )}
-
-                {/* Automated: Hydrant proximity */}
-                {renderCheckItem(
-                  12,
-                  'Fire Hydrant Proximity',
-                  'Is the farthest exterior wall of the ADU within 600 feet of a fire hydrant?',
-                  'fire_hydrants',
-                  'You may need a Fire Variance. Call 408-535-7750 for information.'
-                )}
-
-                {/* Manual: Water flow */}
-                <div className="checklist-item warning">
-                  <div className="checklist-number">13</div>
-                  <div className="checklist-content">
-                    <div className="checklist-header">
-                      <h4>Hydrant Water Flow</h4>
-                      <span className="status-icon warning">!</span>
-                    </div>
-                    <p className="checklist-description">
-                      Is minimum flow of 1,000 gpm at 20 psi available at the closest hydrant?
-                    </p>
-                    <div className="action-required">
-                      <strong>Action Required:</strong> Contact your water company to request this information.
-                      Include &ldquo;ADU Water Flow Request&rdquo; in the subject line with:
-                      <ul>
-                        <li>Your name</li>
-                        <li>Project address: {address}</li>
-                        <li>Nearest cross street</li>
-                      </ul>
-                      <p><strong>Important:</strong> Submit the water company letter with your permit application.</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Manual: Fire sprinklers */}
-                <div className={`checklist-item ${manualInputs.hasFireSprinklers === null ? 'unknown' : 'pass'}`}>
-                  <div className="checklist-number">14</div>
-                  <div className="checklist-content">
-                    <div className="checklist-header">
-                      <h4>Fire Sprinklers in Main Residence</h4>
-                      {manualInputs.hasFireSprinklers !== null && renderStatusIcon('pass')}
-                    </div>
-                    <p className="checklist-description">
-                      Is the primary residence protected by fire sprinklers?
-                    </p>
-                    <div className="manual-input">
-                      <button
-                        className={manualInputs.hasFireSprinklers === true ? 'selected' : ''}
-                        onClick={() => setManualInputs({ ...manualInputs, hasFireSprinklers: true })}
-                      >Yes</button>
-                      <button
-                        className={manualInputs.hasFireSprinklers === false ? 'selected' : ''}
-                        onClick={() => setManualInputs({ ...manualInputs, hasFireSprinklers: false })}
-                      >No</button>
-                    </div>
-                    {manualInputs.hasFireSprinklers === true && (
-                      <p className="checklist-notes warning-text">
-                        ⚠️ If the main home has sprinklers, the ADU must also have a fire sprinkler system.
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Conditional: Attached ADU sprinkler requirement */}
-                {aduConfig.aduType === 'attached-new' && aduConfig.proposedSize > 500 && (
-                  <div className="checklist-item warning">
-                    <div className="checklist-number">15</div>
-                    <div className="checklist-content">
-                      <div className="checklist-header">
-                        <h4>Attached ADU Sprinkler Requirement</h4>
-                        <span className="status-icon warning">!</span>
-                      </div>
-                      <p className="checklist-description">
-                        Your attached ADU is &gt;500 sq ft. If the combined floor area with the main unit exceeds 3,600 sq ft,
-                        the entire house and ADU must be protected with a fire sprinkler system.
-                      </p>
-                      <div className="calculation">
-                        <p>Main Home: {mainHomeSize.toLocaleString()} sq ft</p>
-                        <p>Proposed ADU: {aduConfig.proposedSize.toLocaleString()} sq ft</p>
-                        <p><strong>Total: {(mainHomeSize + aduConfig.proposedSize).toLocaleString()} sq ft</strong></p>
-                        {mainHomeSize + aduConfig.proposedSize > 3600 ? (
-                          <p className="warning-text">⚠️ Exceeds 3,600 sq ft - Sprinklers required for entire property</p>
-                        ) : (
-                          <p className="success-text">✓ Under 3,600 sq ft threshold</p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="section-nav">
-                <button className="nav-button secondary" onClick={() => setCurrentPart(3)}>
-                  ← Part 3
-                </button>
-                <button className="nav-button primary" onClick={() => setCurrentPart(5)}>
-                  Continue to Summary →
-                </button>
-              </div>
-            </section>
-          )}
-
-          {/* PART 5: Summary */}
-          {currentPart === 5 && (
-            <section className="checklist-section">
-              <div className="section-header">
-                <h2>Part 5: Summary & Next Steps</h2>
-                <p>Review your checklist results and prepare for submission.</p>
-              </div>
-
-              {/* Pre-Approved ADU Fast Track Section */}
-              <div className={`preapproved-section ${preApprovedEligibility.eligible ? 'eligible' : 'not-eligible'}`}>
-                <div className="preapproved-header">
-                  <div className="preapproved-icon">
-                    {preApprovedEligibility.eligible ? '🚀' : '⚠️'}
-                  </div>
-                  <div className="preapproved-title">
-                    <h3>Pre-Approved ADU Fast Track</h3>
-                    <span className={`eligibility-badge ${preApprovedEligibility.eligible ? 'eligible' : 'not-eligible'}`}>
-                      {preApprovedEligibility.eligible ? 'Eligible for Same-Day Permit' : 'Standard Review Required'}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="preapproved-content">
-                  {preApprovedEligibility.eligible ? (
-                    <>
-                      <p className="preapproved-description">
-                        Your property qualifies for San Jose&apos;s Pre-Approved ADU Program. Choose from 21+ pre-approved
-                        vendors and get your permit in as little as <strong>one day</strong> instead of weeks!
-                      </p>
-                      <div className="preapproved-benefits">
-                        <h4>Benefits</h4>
-                        <ul>
-                          {preApprovedEligibility.benefits.map((benefit, i) => (
-                            <li key={i}><span className="benefit-check">✓</span> {benefit}</li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div className="preapproved-stats">
-                        <div className="stat">
-                          <span className="stat-number">3,000+</span>
-                          <span className="stat-label">Permits issued since 2019</span>
-                        </div>
-                        <div className="stat">
-                          <span className="stat-number">1,451</span>
-                          <span className="stat-label">ADUs completed</span>
-                        </div>
-                        <div className="stat">
-                          <span className="stat-number">21</span>
-                          <span className="stat-label">Pre-approved vendors</span>
-                        </div>
-                      </div>
-                      <button
-                        className="vendor-catalog-button"
-                        onClick={() => setShowVendorCatalog(!showVendorCatalog)}
-                      >
-                        {showVendorCatalog ? 'Hide Vendor Catalog' : 'View Pre-Approved Vendors'} →
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <p className="preapproved-description">
-                        Your property has factors that require standard permit review. You can still build an ADU,
-                        but the expedited pre-approved process is not available.
-                      </p>
-                      <div className="preapproved-reasons">
-                        <h4>Reasons for Standard Review</h4>
-                        <ul>
-                          {preApprovedEligibility.reasons.map((reason, i) => (
-                            <li key={i}><span className="reason-x">✗</span> {reason}</li>
-                          ))}
-                        </ul>
-                      </div>
-                      <p className="preapproved-note">
-                        Contact ADU.Ally@sanjoseca.gov to discuss your options.
-                      </p>
-                    </>
-                  )}
-                </div>
-
-                {/* Vendor Catalog */}
-                {showVendorCatalog && preApprovedEligibility.eligible && (
-                  <div className="vendor-catalog">
-                    <h4>Pre-Approved ADU Vendors</h4>
-                    <p className="catalog-note">
-                      These vendors have plans pre-approved by San Jose. Choose one to streamline your permit process.
-                    </p>
-                    <div className="vendor-grid">
-                      {PREAPPROVED_VENDORS.map((vendor, i) => (
-                        <div key={i} className="vendor-card">
-                          <div className="vendor-name">{vendor.name}</div>
-                          <div className="vendor-sizes">{vendor.sizes}</div>
-                          <div className="vendor-plans">
-                            {vendor.plans.map((plan, j) => (
-                              <span key={j} className="plan-tag">{plan}</span>
-                            ))}
-                          </div>
-                          {vendor.notes && <div className="vendor-notes">{vendor.notes}</div>}
-                          {vendor.website && (
-                            <a
-                              href={vendor.website}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="vendor-link"
-                            >
-                              Visit Website →
-                            </a>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                    <div className="catalog-disclaimer">
-                      <strong>Important:</strong> Modifications to pre-approved plans are not accepted for the expedited
-                      review process. If you need customizations, standard permit review will be required.
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Miscellaneous Items */}
-              <div className="misc-section">
-                <h3>Miscellaneous Requirements</h3>
-
-                {/* Tree Removal */}
-                {renderCheckItem(
-                  16,
-                  'Tree Removal',
-                  'Will construction require removal of an ordinance-size tree (38" circumference) or heritage tree?',
-                  'tree_canopy',
-                  'Visit www.sanjoseca.gov/TreePermit for tree removal permit requirements.'
-                )}
-
-                {/* Impact Fees */}
-                <div className={`checklist-item ${aduConfig.proposedSize >= 750 ? 'warning' : 'pass'}`}>
-                  <div className="checklist-number">17</div>
-                  <div className="checklist-content">
-                    <div className="checklist-header">
-                      <h4>School & Parkland Impact Fees</h4>
-                      {renderStatusIcon(aduConfig.proposedSize >= 750 ? 'warning' : 'pass')}
-                    </div>
-                    <p className="checklist-description">
-                      ADUs ≥750 sq ft require school and parkland impact fees.
-                    </p>
-                    <div className="fee-status">
-                      <p>Your proposed ADU size: <strong>{aduConfig.proposedSize.toLocaleString()} sq ft</strong></p>
-                      {aduConfig.proposedSize >= 750 ? (
-                        <p className="warning-text">
-                          💰 Impact fees apply. Your building permit will not be issued until fees are paid.
-                        </p>
-                      ) : (
-                        <p className="success-text">✓ No impact fees required (under 750 sq ft)</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Summary Card */}
-              <div className="summary-card">
-                <h3>Your ADU Project Summary</h3>
-                <div className="summary-grid">
-                  <div className="summary-item">
-                    <span className="label">Property</span>
-                    <span className="value">{address}</span>
-                  </div>
-                  <div className="summary-item">
-                    <span className="label">Standards</span>
-                    <span className="value">{aduConfig.standards === 'city' ? 'City' : 'State'} Development Standards</span>
-                  </div>
-                  <div className="summary-item">
-                    <span className="label">ADU Type</span>
-                    <span className="value">{aduConfig.aduType.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>
-                  </div>
-                  <div className="summary-item">
-                    <span className="label">Maximum Size</span>
-                    <span className="value">{aduSizeResult.maxSize > 0 ? `${aduSizeResult.maxSize.toLocaleString()} sq ft` : 'Based on existing space'}</span>
-                  </div>
-                  <div className="summary-item">
-                    <span className="label">Proposed Size</span>
-                    <span className="value">{aduConfig.proposedSize.toLocaleString()} sq ft</span>
-                  </div>
-                  <div className="summary-item">
-                    <span className="label">Impact Fees</span>
-                    <span className="value">{aduConfig.proposedSize >= 750 ? 'Required' : 'Not Required'}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Next Steps */}
-              <div className="next-steps">
-                <h3>Next Steps</h3>
-                <ol>
-                  <li>
-                    <strong>Contact the ADU Ally</strong>
-                    <p>Email ADU.Ally@sanjoseca.gov with your project address and site sketch for basic feedback.</p>
-                  </li>
-                  <li>
-                    <strong>Request Water Flow Information</strong>
-                    <p>Contact your water company for hydrant flow data (1,000 gpm at 20 psi).</p>
-                  </li>
-                  <li>
-                    <strong>Prepare Your Submittal</strong>
-                    <p>Review Bulletin #211-ADU Plan Requirements for complete plan requirements.</p>
-                  </li>
-                  <li>
-                    <strong>Submit Your Application</strong>
-                    <p>Visit www.sanjoseca.gov/ADUs for the ADU Plan Review process.</p>
-                  </li>
-                </ol>
-              </div>
-
-              {/* Resources */}
-              <div className="resources">
-                <h3>Helpful Resources</h3>
-                <div className="resource-links">
-                  <a href="https://www.sanjoseca.gov/ADUs" target="_blank" rel="noopener noreferrer">
-                    San Jose ADU Information →
-                  </a>
-                  <a href="https://sjpermits.org" target="_blank" rel="noopener noreferrer">
-                    SJPermits.org Property Lookup →
-                  </a>
-                  <a href="https://library.municode.com/ca/san_jose/codes/code_of_ordinances?nodeId=TIT20ZO_CH20.80am_onerereprst_PT2.75ACDWUN" target="_blank" rel="noopener noreferrer">
-                    Municipal Code Chapter 20.80 →
-                  </a>
-                </div>
-              </div>
-
-              <div className="section-nav">
-                <button className="nav-button secondary" onClick={() => setCurrentPart(4)}>
-                  ← Part 4
-                </button>
-                <button className="nav-button primary" onClick={() => window.print()}>
-                  🖨️ Print Checklist
-                </button>
-              </div>
-            </section>
-          )}
-        </div>
-      </main>
-
-      <footer className="footer">
-        <div className="container">
+        <footer className="tt-footer">
           <p>Based on San Jose Bulletin #210 - ADU Universal Checklist</p>
-        </div>
-      </footer>
+          <p className="tt-disclaimer">This tool provides preliminary information only. Always verify with the City of San Jose.</p>
+        </footer>
+      </main>
     </div>
   )
 }
