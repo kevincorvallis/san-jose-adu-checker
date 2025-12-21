@@ -62,6 +62,15 @@ interface Question {
   options?: { value: string; label: string; description?: string }[]
 }
 
+// Loading steps shown during API call
+const LOADING_STEPS = [
+  { label: 'Finding your property', icon: '📍' },
+  { label: 'Checking permit records', icon: '📋' },
+  { label: 'Reviewing zoning data', icon: '🏗️' },
+  { label: 'Analyzing hazard zones', icon: '🗺️' },
+  { label: 'Preparing your report', icon: '✨' },
+]
+
 const QUESTIONS: Question[] = [
   // Part 1: Property Qualification
   {
@@ -536,20 +545,21 @@ export default function Home() {
 
   const handleNext = () => {
     // Check for section completion celebrations
-    const sectionBreaks = [3, 7, 13, 15] // End of each section
+    // Part 1 ends at index 2, Part 2 at 6, Part 3 at 12, Part 4 at 14 (last)
+    const sectionBreaks = [2, 6, 12] // End of each section (except last)
     if (sectionBreaks.includes(currentQuestion)) {
       const messages = [
         "Great! Your property qualifies. Let's check a few more things.",
         "Perfect! No major designation issues. Now let's plan your ADU.",
         "Excellent! Your ADU configuration looks good.",
-        "Almost done! Just reviewing fire safety.",
       ]
+      const nextQuestion = currentQuestion + 1
       setCelebrationMessage(messages[sectionBreaks.indexOf(currentQuestion)])
       setShowCelebration(true)
       setTimeout(() => {
         setShowCelebration(false)
-        if (currentQuestion < QUESTIONS.length - 1) {
-          setCurrentQuestion(currentQuestion + 1)
+        if (nextQuestion < QUESTIONS.length) {
+          setCurrentQuestion(nextQuestion)
         } else {
           setStep('results')
         }
@@ -678,16 +688,7 @@ export default function Home() {
     )
   }
 
-  // Loading steps content
-  const loadingSteps = [
-    { label: 'Finding your property', icon: '📍' },
-    { label: 'Checking permit records', icon: '📋' },
-    { label: 'Reviewing zoning data', icon: '🏗️' },
-    { label: 'Analyzing hazard zones', icon: '🗺️' },
-    { label: 'Preparing your report', icon: '✨' },
-  ]
-
-  // Loading
+// Loading
   if (step === 'loading') {
     return (
       <div className="tt-page">
@@ -697,7 +698,7 @@ export default function Home() {
           <p className="tt-loading-address">{address}</p>
 
           <div className="tt-loading-steps">
-            {loadingSteps.map((s, i) => (
+            {LOADING_STEPS.map((s, i) => (
               <div
                 key={i}
                 className={`tt-loading-step ${loadingStep > i ? 'complete' : ''} ${loadingStep === i ? 'active' : ''}`}
