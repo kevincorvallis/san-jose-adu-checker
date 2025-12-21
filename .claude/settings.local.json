@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm audit fix:*)",
+      "Bash(vercel --prod:*)",
+      "Bash(./deploy-aws.sh:*)",
+      "Bash(pip3 install:*)",
+      "Bash(sam build:*)",
+      "Bash(zip:*)",
+      "Bash(aws s3 cp:*)",
+      "Bash(sam deploy:*)",
+      "Bash(gcloud services api-keys list:*)",
+      "Bash(gcloud alpha services api-keys:*)",
+      "Bash(gcloud components install:*)",
+      "Bash(gh auth status:*)",
+      "Bash(git init:*)",
+      "Bash(git add:*)",
+      "Bash(git reset:*)"
+    ]
+  }
+}

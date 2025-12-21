@@ -1,0 +1,532 @@
+{
+  "address": "1650 Blossom Hill Rd, San Jose, CA 95124",
+  "geocoded_coords": [
+    37.2360769,
+    -121.9062193
+  ],
+  "timestamp": "2025-12-20T18:24:58.375417",
+  "checks": {
+    "in_san_jose": {
+      "item_name": "Is property in San Jose?",
+      "success": false,
+      "data": null,
+      "error": "Could not query city limits layer",
+      "source_url": "https://geo.sanjoseca.gov/server/rest/services/PLN/PLN_Geocortex_Public_DEV/MapServer/329",
+      "source_type": "api",
+      "notes": "Fallback: verify manually or use geocoding"
+    },
+    "permits": {
+      "item_name": "Is main home permitted?",
+      "success": false,
+      "data": {
+        "search_url": "https://permits.sanjoseca.gov/search/"
+      },
+      "error": "SJPermits requires JavaScript/session - scraping needed",
+      "source_url": "https://permits.sanjoseca.gov/search/",
+      "source_type": "scrape",
+      "notes": "Angular app, no public API. Manual search or Selenium required."
+    },
+    "code_enforcement": {
+      "item_name": "Active code enforcement case?",
+      "success": false,
+      "data": null,
+      "error": "No public API found for code enforcement",
+      "source_url": "https://www.sanjoseca.gov/your-government/departments-offices/code-enforcement",
+      "source_type": "manual",
+      "notes": "Would require Accela system access or FOIA request"
+    },
+    "flood_zone": {
+      "item_name": "Flood zone (A, AE, AH, AO)?",
+      "success": true,
+      "data": {
+        "flood_zone": "D",
+        "zone_subtype": null,
+        "in_special_flood_hazard_area": false,
+        "base_flood_elevation": -9999.0
+      },
+      "error": null,
+      "source_url": "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28",
+      "source_type": "api",
+      "notes": "FEMA National Flood Hazard Layer (NFHL)"
+    },
+    "geohazard": {
+      "item_name": "Geohazard or landslide zone?",
+      "success": true,
+      "data": {
+        "in_earthquake_fault_zone": false,
+        "landslide_data": null
+      },
+      "error": null,
+      "source_url": "https://maps.conservation.ca.gov/cgs/EQZApp/app/",
+      "source_type": "api",
+      "notes": "California Geological Survey EQ Zapp data"
+    },
+    "historic": {
+      "item_name": "Historic property?",
+      "success": true,
+      "data": {
+        "is_historic": false
+      },
+      "error": null,
+      "source_url": "https://geo.sanjoseca.gov/server/rest/services/PLN/PLN_LandDesignations/MapServer/7",
+      "source_type": "api",
+      "notes": "Property not found in Historic Resources Inventory"
+    },
+    "wui_zone": {
+      "item_name": "Wildland-Urban Interface (WUI) zone?",
+      "success": true,
+      "data": {
+        "in_wui_zone": false,
+        "hazard_class": null
+      },
+      "error": null,
+      "source_url": "https://osfm.fire.ca.gov/what-we-do/community-wildfire-preparedness-and-mitigation/fire-hazard-severity-zones/",
+      "source_type": "api",
+      "notes": "CAL FIRE Fire Hazard Severity Zone data"
+    },
+    "easements": {
+      "item_name": "Easements on property?",
+      "success": false,
+      "data": null,
+      "error": "Easement data requires title report or county surveyor records",
+      "source_url": "https://www.sccgov.org/sites/rec/Pages/Recorded-Document-Access.aspx",
+      "source_type": "manual",
+      "notes": "Full easement data typically requires paid title search. Some info may be on parcel maps."
+    },
+    "demolished_pool": {
+      "item_name": "Nonbuildable area (demolished pool)?",
+      "success": false,
+      "data": null,
+      "error": "Requires SJPermits search for pool demolition permits",
+      "source_url": "https://permits.sanjoseca.gov/search/",
+      "source_type": "scrape",
+      "notes": "Search permit history for 'pool', 'demolition', 'backfill'"
+    },
+    "lot_dimensions": {
+      "item_name": "Lot dimensions and shape",
+      "success": false,
+      "data": null,
+      "error": "Could not retrieve parcel geometry from county GIS",
+      "source_url": "https://www.sccassessor.org/online-services/property-search/search-by-map",
+      "source_type": "api",
+      "notes": "Alternative: Regrid API, OpenStreetMap, or SCC Assessor map tool"
+    },
+    "building_footprints": {
+      "item_name": "Existing structure footprints",
+      "success": true,
+      "data": {
+        "building_count": 61,
+        "buildings": [
+          {
+            "osm_id": 175022637,
+            "type": "detached",
+            "geometry": [
+              {
+                "lat": 37.2355179,
+                "lon": -121.9055225
+              },
+              {
+                "lat": 37.2355683,
+                "lon": -121.9057007
+              },
+              {
+                "lat": 37.2356122,
+                "lon": -121.9056811
+              },
+              {
+                "lat": 37.2356105,
+                "lon": -121.9056749
+              },
+              {
+                "lat": 37.2356281,
+                "lon": -121.905667
+              },
+              {
+                "lat": 37.2356268,
+                "lon": -121.9056622
+              },
+              {
+                "lat": 37.2356443,
+                "lon": -121.9056544
+              },
+              {
+                "lat": 37.2356477,
+                "lon": -121.9056662
+              },
+              {
+                "lat": 37.2357086,
+                "lon": -121.905639
+              },
+              {
+                "lat": 37.2356741,
+                "lon": -121.9055172
+              },
+              {
+                "lat": 37.235666,
+                "lon": -121.9055208
+              },
+              {
+                "lat": 37.2356498,
+                "lon": -121.9054636
+              },
+              {
+                "lat": 37.2355179,
+                "lon": -121.9055225
+              }
+            ]
+          },
+          {
+            "osm_id": 175022638,
+            "type": "detached",
+            "geometry": [
+              {
+                "lat": 37.2350432,
+                "lon": -121.9058311
+              },
+              {
+                "lat": 37.2350668,
+                "lon": -121.9058218
+              },
+              {
+                "lat": 37.2350902,
+                "lon": -121.9059148
+              },
+              {
+                "lat": 37.2351279,
+                "lon": -121.9058998
+              },
+              {
+                "lat": 37.2351314,
+                "lon": -121.9059137
+              },
+              {
+                "lat": 37.2351614,
+                "lon": -121.9059018
+              },
+              {
+                "lat": 37.2351669,
+                "lon": -121.9059238
+              },
+              {
+                "lat": 37.2352303,
+                "lon": -121.9058986
+              },
+              {
+                "lat": 37.2352205,
+                "lon": -121.9058598
+              },
+              {
+                "lat": 37.2352248,
+                "lon": -121.9058581
+              },
+              {
+                "lat": 37.2352183,
+                "lon": -121.9058322
+              },
+              {
+                "lat": 37.2352115,
+                "lon": -121.9058348
+              },
+              {
+                "lat": 37.235195,
+                "lon": -121.9057693
+              },
+              {
+                "lat": 37.2351882,
+                "lon": -121.905772
+              },
+              {
+                "lat": 37.2351733,
+                "lon": -121.905713
+              },
+              {
+                "lat": 37.2351322,
+                "lon": -121.9057293
+              },
+              {
+                "lat": 37.2351316,
+                "lon": -121.9057272
+              },
+              {
+                "lat": 37.2350493,
+                "lon": -121.9057599
+              },
+              {
+                "lat": 37.2350497,
+                "lon": -121.9057617
+              },
+              {
+                "lat": 37.2350344,
+                "lon": -121.9057678
+              },
+              {
+                "lat": 37.2350432,
+                "lon": -121.9058311
+              }
+            ]
+          },
+          {
+            "osm_id": 175022639,
+            "type": "detached",
+            "geometry": [
+              {
+                "lat": 37.2360604,
+                "lon": -121.9051977
+              },
+              {
+                "lat": 37.2360834,
+                "lon": -121.905198
+              },
+              {
+                "lat": 37.2360827,
+                "lon": -121.9052933
+              },
+              {
+                "lat": 37.2361551,
+                "lon": -121.9052942
+              },
+              {
+                "lat": 37.2361554,
+                "lon": -121.9052487
+              },
+              {
+                "lat": 37.2362176,
+                "lon": -121.9052495
+              },
+              {
+                "lat": 37.2362184,
+                "lon": -121.9051389
+              },
+              {
+                "lat": 37.2361562,
+                "lon": -121.9051382
+              },
+              {
+                "lat": 37.2361563,
+                "lon": -121.9051318
+              },
+              {
+                "lat": 37.2361382,
+                "lon": -121.9051316
+              },
+              {
+                "lat": 37.2361388,
+                "lon": -121.905059
+              },
+              {
+                "lat": 37.2360735,
+                "lon": -121.9050582
+              },
+              {
+                "lat": 37.2360728,
+                "lon": -121.9051516
+              },
+              {
+                "lat": 37.2360838,
+                "lon": -121.9051517
+              },
+              {
+                "lat": 37.2360837,
+                "lon": -121.9051589
+              },
+              {
+                "lat": 37.2360607,
+                "lon": -121.9051586
+              },
+              {
+                "lat": 37.2360604,
+                "lon": -121.9051977
+              }
+            ]
+          },
+          {
+            "osm_id": 175022641,
+            "type": "detached",
+            "geometry": [
+              {
+                "lat": 37.2357187,
+                "lon": -121.9054207
+              },
+              {
+                "lat": 37.2357274,
+                "lon": -121.9055619
+              },
+              {
+                "lat": 37.2358006,
+                "lon": -121.9055548
+              },
+              {
+                "lat": 37.2358032,
+                "lon": -121.9055964
+              },
+              {
+                "lat": 37.2358035,
+                "lon": -121.9055963
+              },
+              {
+                "lat": 37.2358041,
+                "lon": -121.9056055
+              },
+              {
+                "lat": 37.2358755,
+                "lon": -121.9055986
+              },
+              {
+                "lat": 37.2358702,
+                "lon": -121.905512
+              },
+              {
+                "lat": 37.2358513,
+                "lon": -121.9055138
+              },
+              {
+                "lat": 37.2358458,
+                "lon": -121.9054248
+              },
+              {
+                "lat": 37.2357751,
+                "lon": -121.9054317
+              },
+              {
+                "lat": 37.2357741,
+                "lon": -121.9054153
+              },
+              {
+                "lat": 37.2357187,
+                "lon": -121.9054207
+              }
+            ]
+          },
+          {
+            "osm_id": 175022642,
+            "type": "detached",
+            "geometry": [
+              {
+                "lat": 37.2355564,
+                "lon": -121.9051622
+              },
+              {
+                "lat": 37.2355769,
+                "lon": -121.9052978
+              },
+              {
+                "lat": 37.2357099,
+                "lon": -121.9052661
+              },
+              {
+                "lat": 37.2356977,
+                "lon": -121.9051856
+              },
+              {
+                "lat": 37.2357086,
+                "lon": -121.905183
+              },
+              {
+                "lat": 37.2356947,
+                "lon": -121.9050914
+              },
+              {
+                "lat": 37.2356311,
+                "lon": -121.9051066
+              },
+              {
+                "lat": 37.23564,
+                "lon": -121.9051658
+              },
+              {
+                "lat": 37.2356275,
+                "lon": -121.9051688
+              },
+              {
+                "lat": 37.2356241,
+                "lon": -121.905146
+              },
+              {
+                "lat": 37.2355564,
+                "lon": -121.9051622
+              }
+            ]
+          }
+        ],
+        "osm_source": true
+      },
+      "error": null,
+      "source_url": "https://overpass-api.de/api/interpreter",
+      "source_type": "api",
+      "notes": "OpenStreetMap building data. Microsoft footprints available as bulk download."
+    },
+    "zoning": {
+      "item_name": "Setback requirements (via zoning)",
+      "success": true,
+      "data": {
+        "zoning_code": "R-1-8",
+        "zoning_attributes": {
+          "OBJECTID": 8634,
+          "FACILITYID": "8634",
+          "ZONING": "R-1-8",
+          "ZONINGABBREV": "R-1-8",
+          "REZONINGFILE": null,
+          "PDUSE": null,
+          "PDDENSITY": "0",
+          "DEVELOPEDASPD": null,
+          "APPROVALDATE": null,
+          "ENTERPRISEID": "PLN-ZONI-0000008634",
+          "INTID": 8634
+        },
+        "typical_setbacks_ft": {
+          "front": 25,
+          "rear": 20,
+          "side": 5
+        }
+      },
+      "error": null,
+      "source_url": "https://geo.sanjoseca.gov/server/rest/services/PLN/PLN_LandDesignations/MapServer/5",
+      "source_type": "api",
+      "notes": "San Jose Land Use Zoning layer. Setbacks from SJMC Table 20-60."
+    },
+    "fire_hydrants": {
+      "item_name": "Fire hydrant locations",
+      "success": true,
+      "data": {
+        "search_radius_ft": 700,
+        "hydrant_count": 0,
+        "hydrants": []
+      },
+      "error": null,
+      "source_url": "https://overpass-api.de/api/interpreter",
+      "source_type": "api",
+      "notes": "OpenStreetMap fire hydrant data. May be incomplete - verify with city data."
+    },
+    "fire_distances": {
+      "item_name": "Fire distance calculations",
+      "success": true,
+      "data": {
+        "curb_to_adu_max_ft": 200,
+        "hydrant_to_adu_max_ft": 600,
+        "calculation_possible": true
+      },
+      "error": null,
+      "source_url": "",
+      "source_type": "calculation",
+      "notes": "Distances calculated using parcel geometry + hydrant locations. Requires ADU placement."
+    },
+    "tree_canopy": {
+      "item_name": "Tree canopy / ordinance-size trees",
+      "success": false,
+      "data": null,
+      "error": "Tree canopy data is raster format - requires specialized processing",
+      "source_url": "https://gisdata-csj.opendata.arcgis.com/pages/tree-canopy-and-land-use-classification",
+      "source_type": "download",
+      "notes": "Tree canopy classification available as raster. Individual tree survey may require field visit."
+    },
+    "school_district": {
+      "item_name": "School district for impact fees",
+      "success": false,
+      "data": null,
+      "error": "Could not query school district layer",
+      "source_url": "https://data-cdegis.opendata.arcgis.com/",
+      "source_type": "api",
+      "notes": "CA Dept of Education provides school district boundaries"
+    }
+  }
+}

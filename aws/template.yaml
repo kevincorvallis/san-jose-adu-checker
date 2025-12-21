@@ -1,0 +1,68 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: San Jose ADU Checker API - Lambda + API Gateway
+
+Globals:
+  Function:
+    Timeout: 60
+    MemorySize: 256
+    Runtime: python3.12
+  Api:
+    Cors:
+      AllowMethods: "'POST,OPTIONS'"
+      AllowHeaders: "'Content-Type'"
+      AllowOrigin: "'*'"
+
+Parameters:
+  Stage:
+    Type: String
+    Default: prod
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+
+Resources:
+  ADUCheckerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub adu-checker-${Stage}
+      Handler: handler.lambda_handler
+      CodeUri: s3://sam-artifacts-965819273626-us-west-2/lambda.zip
+      Description: San Jose ADU Checker API
+      Events:
+        CheckProperty:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ADUCheckerApi
+            Path: /api/check
+            Method: POST
+        Options:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ADUCheckerApi
+            Path: /api/check
+            Method: OPTIONS
+
+  ADUCheckerApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: !Sub adu-checker-api-${Stage}
+      StageName: !Ref Stage
+      Cors:
+        AllowMethods: "'POST,OPTIONS'"
+        AllowHeaders: "'Content-Type'"
+        AllowOrigin: "'*'"
+
+Outputs:
+  ApiEndpoint:
+    Description: API Gateway endpoint URL
+    Value: !Sub "https://${ADUCheckerApi}.execute-api.${AWS::Region}.amazonaws.com/${Stage}"
+    Export:
+      Name: !Sub ${AWS::StackName}-ApiEndpoint
+
+  FunctionArn:
+    Description: Lambda Function ARN
+    Value: !GetAtt ADUCheckerFunction.Arn
+    Export:
+      Name: !Sub ${AWS::StackName}-FunctionArn
