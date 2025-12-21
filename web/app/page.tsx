@@ -404,7 +404,7 @@ export default function Home() {
   const suggestionsRef = useRef<HTMLDivElement>(null)
   const debouncedAddress = useDebounce(address, 300)
 
-  // Fetch suggestions - try Google Places first, fallback to OpenStreetMap
+  // Fetch suggestions using OpenStreetMap Nominatim
   const fetchSuggestions = useCallback(async (query: string) => {
     if (query.length < 3) {
       setSuggestions([])
@@ -412,47 +412,7 @@ export default function Home() {
     }
     setLoadingSuggestions(true)
 
-    const googleApiKey = process.env.NEXT_PUBLIC_GOOGLE_PLACES_API_KEY
-
-    // Try Google Places API if key is available
-    if (googleApiKey) {
-      try {
-        const response = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Goog-Api-Key': googleApiKey,
-          },
-          body: JSON.stringify({
-            input: query,
-            includedPrimaryTypes: ['street_address', 'subpremise', 'premise'],
-            includedRegionCodes: ['us'],
-            locationBias: {
-              circle: { center: { latitude: 37.3382, longitude: -121.8863 }, radius: 20000.0 }
-            }
-          })
-        })
-
-        if (response.ok) {
-          const data = await response.json()
-          if (data.suggestions && data.suggestions.length > 0) {
-            setSuggestions(data.suggestions.map((item: { placePrediction: { text: { text: string }, placeId: string } }) => ({
-              display_name: item.placePrediction.text.text,
-              place_id: item.placePrediction.placeId
-            })))
-            setShowSuggestions(true)
-            setLoadingSuggestions(false)
-            return
-          }
-        } else {
-          console.warn('Google Places API error:', response.status)
-        }
-      } catch (err) {
-        console.warn('Google Places API failed, trying fallback:', err)
-      }
-    }
-
-    // Fallback to OpenStreetMap Nominatim
+    // Use OpenStreetMap Nominatim for address autocomplete
     try {
       const params = new URLSearchParams({
         q: query + ', San Jose, CA',
