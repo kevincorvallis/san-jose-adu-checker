@@ -364,6 +364,7 @@ export default function Home() {
   const [currentQuestion, setCurrentQuestion] = useState(0)
   const [showCelebration, setShowCelebration] = useState(false)
   const [celebrationMessage, setCelebrationMessage] = useState('')
+  const [loadingStep, setLoadingStep] = useState(0)
 
   // Address state
   const [address, setAddress] = useState('')
@@ -485,7 +486,16 @@ export default function Home() {
     if (!address.trim()) return
 
     setStep('loading')
+    setLoadingStep(0)
     setError(null)
+
+    // Animate through loading steps
+    const stepTimers = [
+      setTimeout(() => setLoadingStep(1), 800),
+      setTimeout(() => setLoadingStep(2), 2000),
+      setTimeout(() => setLoadingStep(3), 3500),
+      setTimeout(() => setLoadingStep(4), 5000),
+    ]
 
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL || ''
@@ -498,10 +508,19 @@ export default function Home() {
       if (!response.ok) throw new Error(`API error: ${response.status}`)
 
       const data = await response.json()
-      setReport(data)
-      setCurrentQuestion(0)
-      setStep('questions')
+
+      // Clear timers and complete loading
+      stepTimers.forEach(t => clearTimeout(t))
+      setLoadingStep(5) // All complete
+
+      // Brief pause to show completion, then proceed
+      setTimeout(() => {
+        setReport(data)
+        setCurrentQuestion(0)
+        setStep('questions')
+      }, 500)
     } catch (err) {
+      stepTimers.forEach(t => clearTimeout(t))
       setError(err instanceof Error ? err.message : 'An error occurred')
       setStep('landing')
     }
@@ -659,19 +678,44 @@ export default function Home() {
     )
   }
 
+  // Loading steps content
+  const loadingSteps = [
+    { label: 'Finding your property', icon: '📍' },
+    { label: 'Checking permit records', icon: '📋' },
+    { label: 'Reviewing zoning data', icon: '🏗️' },
+    { label: 'Analyzing hazard zones', icon: '🗺️' },
+    { label: 'Preparing your report', icon: '✨' },
+  ]
+
   // Loading
   if (step === 'loading') {
     return (
       <div className="tt-page">
         <div className="tt-loading">
-          <div className="tt-loading-spinner" />
-          <h2>Analyzing your property...</h2>
-          <p>Checking city records for {address}</p>
+          <div className="tt-loading-icon">🏠</div>
+          <h2>Retrieving property information</h2>
+          <p className="tt-loading-address">{address}</p>
+
           <div className="tt-loading-steps">
-            <div className="tt-loading-step active">Verifying address</div>
-            <div className="tt-loading-step">Checking permits</div>
-            <div className="tt-loading-step">Reviewing zoning</div>
-            <div className="tt-loading-step">Analyzing hazards</div>
+            {loadingSteps.map((s, i) => (
+              <div
+                key={i}
+                className={`tt-loading-step ${loadingStep > i ? 'complete' : ''} ${loadingStep === i ? 'active' : ''}`}
+              >
+                <span className="tt-step-icon">
+                  {loadingStep > i ? '✓' : s.icon}
+                </span>
+                <span className="tt-step-label">{s.label}</span>
+                {loadingStep === i && <span className="tt-step-dots">...</span>}
+              </div>
+            ))}
+          </div>
+
+          <div className="tt-loading-bar">
+            <div
+              className="tt-loading-bar-fill"
+              style={{ width: `${Math.min((loadingStep / 5) * 100, 100)}%` }}
+            />
           </div>
         </div>
       </div>
