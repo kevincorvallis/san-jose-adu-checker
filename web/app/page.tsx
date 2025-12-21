@@ -404,41 +404,84 @@ export default function Home() {
   const suggestionsRef = useRef<HTMLDivElement>(null)
   const debouncedAddress = useDebounce(address, 300)
 
-  // Fetch suggestions
+  // Fetch suggestions - try Google Places first, fallback to OpenStreetMap
   const fetchSuggestions = useCallback(async (query: string) => {
     if (query.length < 3) {
       setSuggestions([])
       return
     }
     setLoadingSuggestions(true)
-    try {
-      const response = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Goog-Api-Key': process.env.NEXT_PUBLIC_GOOGLE_PLACES_API_KEY || '',
-        },
-        body: JSON.stringify({
-          input: query,
-          includedPrimaryTypes: ['street_address', 'subpremise', 'premise'],
-          includedRegionCodes: ['us'],
-          locationBias: {
-            circle: { center: { latitude: 37.3382, longitude: -121.8863 }, radius: 20000.0 }
-          }
+
+    const googleApiKey = process.env.NEXT_PUBLIC_GOOGLE_PLACES_API_KEY
+
+    // Try Google Places API if key is available
+    if (googleApiKey) {
+      try {
+        const response = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Goog-Api-Key': googleApiKey,
+          },
+          body: JSON.stringify({
+            input: query,
+            includedPrimaryTypes: ['street_address', 'subpremise', 'premise'],
+            includedRegionCodes: ['us'],
+            locationBias: {
+              circle: { center: { latitude: 37.3382, longitude: -121.8863 }, radius: 20000.0 }
+            }
+          })
         })
+
+        if (response.ok) {
+          const data = await response.json()
+          if (data.suggestions && data.suggestions.length > 0) {
+            setSuggestions(data.suggestions.map((item: { placePrediction: { text: { text: string }, placeId: string } }) => ({
+              display_name: item.placePrediction.text.text,
+              place_id: item.placePrediction.placeId
+            })))
+            setShowSuggestions(true)
+            setLoadingSuggestions(false)
+            return
+          }
+        } else {
+          console.warn('Google Places API error:', response.status)
+        }
+      } catch (err) {
+        console.warn('Google Places API failed, trying fallback:', err)
+      }
+    }
+
+    // Fallback to OpenStreetMap Nominatim
+    try {
+      const params = new URLSearchParams({
+        q: query + ', San Jose, CA',
+        format: 'json',
+        addressdetails: '1',
+        limit: '5',
+        countrycodes: 'us',
+        viewbox: '-122.1,37.5,-121.7,37.1',
+        bounded: '1'
       })
+      const response = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
+        headers: { 'User-Agent': 'ADUCheck/1.0' }
+      })
+
       if (response.ok) {
         const data = await response.json()
-        if (data.suggestions) {
-          setSuggestions(data.suggestions.map((item: { placePrediction: { text: { text: string }, placeId: string } }) => ({
-            display_name: item.placePrediction.text.text,
-            place_id: item.placePrediction.placeId
+        if (data && data.length > 0) {
+          setSuggestions(data.map((item: { display_name: string; place_id: string }) => ({
+            display_name: item.display_name,
+            place_id: item.place_id.toString()
           })))
           setShowSuggestions(true)
+        } else {
+          setSuggestions([])
         }
       }
     } catch (err) {
-      console.error('Suggestions error:', err)
+      console.error('Address lookup failed:', err)
+      setSuggestions([])
     } finally {
       setLoadingSuggestions(false)
     }
