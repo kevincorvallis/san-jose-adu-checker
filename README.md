@@ -200,4 +200,5 @@ cd web && npm run build  # Test build locally
 
 ## License
 
-MIT
+The original source code is available under the [MIT License](LICENSE).
+External data and services keep their own terms.
