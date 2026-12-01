@@ -49,3 +49,6 @@ npm-debug.log*
 # Testing
 coverage/
 .pytest_cache/
+
+# TypeScript incremental build cache
+*.tsbuildinfo
