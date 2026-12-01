@@ -1,5 +1,6 @@
 """Build a Linux archive and review an update to the existing API stack."""
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -154,6 +155,8 @@ def main():
     cf.get_waiter("stack_update_complete").wait(StackName=args.stack_name,
                                                WaiterConfig={"Delay": 5, "MaxAttempts": 180})
     after = lam.get_function_configuration(FunctionName=function_name)
+    if after["CodeSha256"] != base64.b64encode(bytes.fromhex(digest)).decode():
+        raise RuntimeError("The deployed code hash differs from the tested archive")
     save(work / "deployed.json", {"artifact_sha256": digest, "CodeSha256": after["CodeSha256"],
                                   "RevisionId": after["RevisionId"], "change_set": change["Id"]})
     print("Stack update complete. Run the safe request checks before normal property requests.")
