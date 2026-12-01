@@ -17,7 +17,13 @@ REGION="${AWS_REGION:-us-west-2}"
 # Step 1: Deploy AWS Backend
 echo "Step 1: Deploying AWS Backend..."
 echo "----------------------------------------------"
-./deploy-aws.sh
+./deploy-aws.sh "$@"
+
+# A plan does not change the backend or publish the frontend.
+case " $* " in
+    *" --execute "*) ;;
+    *) echo "Review the AWS plan, then rerun with --execute."; exit 0 ;;
+esac
 
 # Get API URL from CloudFormation
 API_URL=$(aws cloudformation describe-stacks \
