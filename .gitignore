@@ -52,3 +52,7 @@ coverage/
 
 # TypeScript incremental build cache
 *.tsbuildinfo
+
+# Generated reports and local settings
+adu_report_*.json
+.claude/settings.local.json
