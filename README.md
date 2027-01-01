@@ -4,8 +4,6 @@ Type in a San Jose address and see whether you could add a backyard unit (an ADU
 
 The city's checklist asks about flood zones, fire risk, zoning, lot size and more, and each answer lives on a different website. This looks them up for you in one go.
 
-[Try it](https://web-ivory-two.vercel.app)
-
 It's a first look, not a permit decision. Check with the city before you plan anything.
 
 ## What it checks
